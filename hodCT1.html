@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Timetable Management</title>
+    <link rel="icon" href="pic.png" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --primary-dark: #1a1a1a;
+        --primary-medium: #333333;
+        --primary-light: #f5f5f5;
+        --gray-light: #e0e0e0;
+        --gray-medium: #9e9e9e;
+        --gray-dark: #424242;
+        --gray: #808080;
+        --white: #ffffff;
+        --black: #000000;
+        --transition: all 0.3s ease;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: url("back.jpg") no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      /* Header Styles */
+      .header {
+        width: 100%;
+        padding: 15px 30px;
+        background-color: var(--gray);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--black);
+        position: fixed;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        font-size: 1.5rem;
+        color: var(--black);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+
+      .logo img {
+        height: 40px;
+        margin-right: 12px;
+        border-radius: 50%;
+        transition: var(--transition);
+      }
+
+      .logo img:hover {
+        transform: rotate(10deg) scale(1.05);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: var(--black);
+        margin-left: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        position: relative;
+        transition: var(--transition);
+        padding: 5px 0;
+      }
+
+      .nav-links a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--black);
+        transition: var(--transition);
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 5px;
+        z-index: 1001;
+      }
+
+      .hamburger span {
+        width: 25px;
+        height: 3px;
+        background-color: var(--black);
+        margin: 3px 0;
+        transition: var(--transition);
+        border-radius: 3px;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: rotate(-45deg) translate(-5px, 6px);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: rotate(45deg) translate(-5px, -6px);
+      }
+
+      /* Overlay for mobile menu */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      /* Main Container */
+      .main-container {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 100px 20px 50px;
+        position: relative;
+      }
+
+      .main-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 1;
+      }
+
+      /* Timetable Container */
+      .timetable-container {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 1200px;
+        background-color: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 30px;
+        animation: fadeInUp 1s ease;
+        margin: 0 auto;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Title Section */
+      .title-section {
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .title-section h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin-bottom: 10px;
+      }
+
+      .semester-info {
+        font-size: 1.1rem;
+        color: var(--primary-medium);
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+      }
+
+      .semester-info span {
+        font-weight: 600;
+        color: var(--primary-dark);
+      }
+
+      .semester-controls {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        margin-bottom: 20px;
+      }
+
+      #semesterStartNotice {
+        text-align: center;
+        font-weight: 500;
+        font-size: 1.1rem;
+        color: var(--primary-dark);
+        margin: 15px 0;
+        padding: 10px;
+        background-color: var(--primary-light);
+        border-radius: 8px;
+      }
+
+      /* Timetable Table */
+      .table-wrapper {
+        overflow-x: auto;
+        margin-bottom: 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: var(--white);
+        min-width: 800px;
+      }
+
+      thead {
+        background-color: var(--gray);
+        color: var(--white);
+      }
+
+      th {
+        padding: 15px 10px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+      }
+
+      td {
+        padding: 12px 10px;
+        text-align: center;
+        border-bottom: 1px solid var(--gray-light);
+        font-size: 0.9rem;
+        color: var(--primary-medium);
+        vertical-align: middle;
+      }
+
+      tbody tr {
+        transition: var(--transition);
+      }
+
+      tbody tr:hover {
+        background-color: rgba(128, 128, 128, 0.05);
+      }
+
+      .cell-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .subjectDropdown {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--gray-light);
+        border-radius: 6px;
+        background-color: var(--white);
+        color: var(--primary-dark);
+        font-size: 0.9rem;
+      }
+
+      .subjectDropdown:focus {
+        outline: none;
+        border-color: var(--gray);
+        box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
+      }
+
+      .two-section-checkbox {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--gray);
+      }
+
+      /* Footer */
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      .back-btn, .save-btn, .end-semester-btn, .menu-toggle, .start-semester-btn {
+        background-color: var(--gray);
+        color: var(--white);
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        min-height: 48px;
+        width: auto;
+        white-space: nowrap;
+      }
+
+      .back-btn:hover, .save-btn:hover, .end-semester-btn:hover, .menu-toggle:hover, .start-semester-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .back-btn i, .save-btn i, .end-semester-btn i, .menu-toggle i, .start-semester-btn i {
+        margin-right: 8px;
+      }
+
+      /* Menu Container - Modified for footer */
+      .menu-container {
+        position: relative;
+      }
+
+      .menu-items {
+        position: absolute;
+        bottom: 50px;
+        left: 0;
+        z-index: 100;
+        display: none;
+        flex-direction: column;
+        width: 220px;
+        background-color: var(--white);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .menu-items.active {
+        display: flex;
+      }
+
+      .menu-btn {
+        margin: 0;
+        padding: 14px 20px;
+        font-size: 1rem;
+        width: 100%;
+        text-align: left;
+        border: none;
+        background-color: var(--white);
+        color: var(--primary-dark);
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+      }
+
+      .menu-btn:hover {
+        background-color: var(--gray-light);
+      }
+
+      .menu-btn i {
+        margin-right: 10px;
+        color: var(--gray);
+      }
+
+      /* Modal Styles - Improved */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s ease;
+        justify-content: center;
+        align-items: center;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .modal-content {
+        background-color: var(--white);
+        padding: 30px;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease;
+        position: relative;
+        margin: 0 auto;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        color: var(--primary-dark);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--gray-light);
+        font-weight: 700;
+      }
+
+      .modal-content input[type="text"] {
+        width: 100%;
+        padding: 12px 15px;
+        font-size: 1rem;
+        border: 1px solid var(--gray-light);
+        border-radius: 8px;
+        background-color: var(--white);
+        color: var(--primary-dark);
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      .modal-content input[type="text"]:focus {
+        outline: none;
+        border-color: var(--gray);
+        box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
+      }
+
+      .modal-content button {
+        background-color: var(--gray);
+        color: var(--white);
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        width: 100%;
+      }
+
+      .modal-content button:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        color: var(--gray-medium);
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: var(--transition);
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: var(--gray-light);
+      }
+
+      .close:hover {
+        color: var(--white);
+        background-color: var(--gray-dark);
+        transform: rotate(90deg);
+      }
+
+      /* Alert styling */
+      .alert {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: slideIn 0.3s ease;
+        z-index: 3000;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .alert-success {
+        background-color: rgba(76, 175, 80, 0.9);
+        color: var(--white);
+      }
+
+      .alert-error {
+        background-color: rgba(244, 67, 54, 0.9);
+        color: var(--white);
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 768px) {
+        .header {
+          padding: 15px 20px;
+        }
+
+        .logo {
+          font-size: 1.3rem;
+        }
+
+        .logo img {
+          height: 35px;
+        }
+
+        .nav-links {
+          position: fixed;
+          top: 70px;
+          right: -70%;
+          width: 70%;
+          height: calc(100vh - 70px);
+          background-color: var(--gray);
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: center;
+          padding-top: 50px;
+          transition: var(--transition);
+          box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links.active {
+          right: 0;
+        }
+
+        .nav-links a {
+          margin: 15px 0;
+          font-size: 1.2rem;
+          width: 100%;
+          text-align: center;
+          padding: 15px;
+          transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links a::after {
+          display: none;
+        }
+
+        .hamburger {
+          display: flex;
+        }
+
+        .main-container {
+          padding: 80px 15px 30px;
+        }
+
+        .timetable-container {
+          padding: 20px 15px;
+        }
+
+        .title-section h2 {
+          font-size: 1.5rem;
+        }
+
+        .semester-info {
+          flex-direction: column;
+          gap: 5px;
+        }
+
+        .semester-controls {
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        th, td {
+          padding: 10px 5px;
+          font-size: 0.8rem;
+        }
+
+        .footer {
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .back-btn, .save-btn, .end-semester-btn, .menu-toggle, .start-semester-btn {
+          width: 100%;
+        }
+
+        /* Menu adjustments for mobile */
+        .menu-container {
+          width: 100%;
+        }
+
+        .menu-items {
+          width: 100%;
+          bottom: 60px;
+          left: 0;
+          right: 0;
+          max-width: 300px;
+          margin: 0 auto;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 25px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .title-section h2 {
+          font-size: 1.3rem;
+        }
+
+        .semester-info {
+          font-size: 0.9rem;
+        }
+
+        th, td {
+          padding: 8px 3px;
+          font-size: 0.75rem;
+        }
+
+        .subjectDropdown {
+          padding: 6px 8px;
+          font-size: 0.8rem;
+        }
+
+        .two-section-checkbox {
+          width: 16px;
+          height: 16px;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 20px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <img src="icon.png" alt="Logo Icon" />
+        <span>𝑼𝒏𝒊𝒗𝒆𝒓𝒔𝒊𝒕𝒚 𝑴𝒂𝒏𝒂𝒈𝒆𝒎𝒆𝒏𝒕 𝑺𝒚𝒔𝒕𝒆𝒎</span>
+      </div>
+      <nav class="nav-links" id="navLinks">
+        <a href="#" onclick="navigateToHome(); closeMenu()">𝑯𝒐𝒎𝒆</a>
+        <a href="#" onclick="showInfo('about'); closeMenu()">𝑨𝒃𝒐𝒖𝒕</a>
+        <a href="#" onclick="showInfo('contact'); closeMenu()">𝑪𝒐𝒏𝒕𝒂𝒄𝒕</a>
+        <a href="#" onclick="logout(); closeMenu()">𝑳𝒐𝒈𝒐𝒖𝒕</a>
+      </nav>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </header>
+
+    <!-- Overlay for mobile menu -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+      <div class="timetable-container">
+        <!-- Title Section -->
+        <div class="title-section">
+          <h2>𝑴𝒂𝒏𝒂𝒈𝒆 𝑻𝒊𝒎𝒆𝒕𝒂𝒃𝒍𝒆</h2>
+          <div class="semester-info">
+            <span>𝑪𝒍𝒂𝒔𝒔: <span id="class"></span></span>
+            <span>𝑺𝒆𝒄𝒕𝒊𝒐𝒏: <span id="section"></span></span>
+          </div>
+          <div id="semesterStartNotice">Semester Commences from: </div>
+        </div>
+
+        <!-- Timetable Table -->
+        <div class="table-wrapper">
+          <table id="timetable">
+            <thead>
+              <tr>
+                <th>𝑫𝒂𝒚</th>
+                <th>9:30 𝑨𝑴 – 11:00 𝑨𝑴<br /><small>(2 𝒔𝒆𝒄𝒕𝒊𝒐𝒏𝒔)</small></th>
+                <th>11:00 𝑨𝑴 – 12:30 𝑷𝑴</th>
+                <th>1:45 𝑷𝑴 – 3:15 𝑷𝑴<br /><small>(2 𝒔𝒆𝒄𝒕𝒊𝒐𝒏𝒔)</small></th>
+                <th>3:15 𝑷𝑴 – 4:45 𝑷𝑴</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Monday–Saturday -->
+              <tr data-day="Monday">
+                <td>𝑴𝒐𝒏𝒅𝒂𝒚</td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="9:30 AM - 11:00 AM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="11:00 AM - 12:30 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="1:45 PM - 3:15 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="3:15 PM - 4:45 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+              </tr>
+              <tr data-day="Tuesday">
+                <td>𝑻𝒖𝒆𝒔𝒅𝒂𝒚</td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="9:30 AM - 11:00 AM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="11:00 AM - 12:30 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="1:45 PM - 3:15 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="3:15 PM - 4:45 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+              </tr>
+              <tr data-day="Wednesday">
+                <td>𝑾𝒆𝒅𝒏𝒆𝒔𝒅𝒂𝒚</td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="9:30 AM - 11:00 AM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="11:00 AM - 12:30 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="1:45 PM - 3:15 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="3:15 PM - 4:45 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+              </tr>
+              <tr data-day="Thursday">
+                <td>𝑻𝒉𝒖𝒓𝒔𝒅𝒂𝒚</td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="9:30 AM - 11:00 AM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="11:00 AM - 12:30 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="1:45 PM - 3:15 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="3:15 PM - 4:45 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+              </tr>
+              <tr data-day="Friday">
+                <td>𝑭𝒓𝒊𝒅𝒂𝒚</td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="9:30 AM - 11:00 AM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="11:00 AM - 12:30 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="1:45 PM - 3:15 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="3:15 PM - 4:45 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+              </tr>
+              <tr data-day="Saturday">
+                <td>𝑺𝒂𝒕𝒖𝒓𝒅𝒂𝒚</td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="9:30 AM - 11:00 AM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="11:00 AM - 12:30 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+                <td class="slot two-slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="1:45 PM - 3:15 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                    <input type="checkbox" class="two-section-checkbox" />
+                  </div>
+                </td>
+                <td class="slot">
+                  <div class="cell-group">
+                    <select class="subjectDropdown" data-time="3:15 PM - 4:45 PM">
+                      <option value="">Select Subject</option>
+                    </select>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+          <button class="back-btn" onclick="window.history.back()">
+            <i class="fas fa-arrow-left"></i>
+            𝑩𝒂𝒄𝒌
+          </button>
+          <div class="menu-container">
+            <button class="menu-toggle" onclick="toggleMenu(event)">
+              <i class="fas fa-bars"></i>
+              𝑴𝒆𝒏𝒖
+            </button>
+            <div id="menuItems" class="menu-items">
+              <button class="menu-btn" onclick="openAddSubjectPopup()">
+                <i class="fas fa-plus"></i>
+                𝑨𝒅𝒅 𝑺𝒖𝒃𝒋𝒆𝒄𝒕
+              </button>
+              <button class="menu-btn" onclick="goToCT2()">
+                <i class="fas fa-clipboard-list"></i>
+                𝑨𝒔𝒔𝒊𝒈𝒏 𝑭𝒂𝒄𝒖𝒍𝒕𝒚 𝒕𝒐 𝑺𝒖𝒃𝒋𝒆𝒄𝒕𝒔
+              </button>
+              <button class="menu-btn" onclick="goToCT3()">
+                <i class="fas fa-users"></i>
+                𝑽𝒊𝒆𝒘 𝑻𝒊𝒎𝒆𝒕𝒂𝒃𝒍𝒆
+              </button>
+              <button class="menu-btn" onclick="goToCT4()">
+                <i class="fas fa-graduation-cap"></i>
+                𝑨𝒅𝒅 𝑺𝒕𝒖𝒅𝒆𝒏𝒕𝒔
+              </button>
+            </div>
+          </div>
+          <button class="start-semester-btn" onclick="startSemester()">
+            <i class="fas fa-play"></i>
+            𝑺𝒕𝒂𝒓𝒕 𝑺𝒆𝒎𝒆𝒔𝒕𝒆𝒓
+          </button>
+          <button class="save-btn" onclick="saveTimetable()">
+            <i class="fas fa-save"></i>
+            𝑺𝒂𝒗𝒆 𝑻𝒊𝒎𝒆𝒕𝒂𝒃𝒍𝒆
+          </button>
+          <button class="end-semester-btn" onclick="endSemester()">
+            <i class="fas fa-calendar-times"></i>
+            𝑬𝒏𝒅 𝑺𝒆𝒎𝒆𝒔𝒕𝒆𝒓
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Subject Popup -->
+    <div id="addSubjectPopup" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeAddSubjectPopup()">&times;</span>
+        <h2>𝑨𝒅𝒅 𝑵𝒆𝒘 𝑺𝒖𝒃𝒋𝒆𝒄𝒕</h2>
+        <input type="text" id="newSubjectName" placeholder="𝑬𝒏𝒕𝒆𝒓 𝑺𝒖𝒃𝒋𝒆𝒄𝒕 𝑵𝒂𝒎𝒆" />
+        <button onclick="saveNewSubject()">𝑺𝒂𝒗𝒆</button>
+      </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('aboutModal')">&times;</span>
+        <h2>𝑨𝒃𝒐𝒖𝒕 𝑻𝒉𝒊𝒔 𝑾𝒆𝒃𝒔𝒊𝒕𝒆</h2>
+        <p>
+          𝙏𝙞𝙢𝙚𝙏𝙖𝙗𝙡𝙚 𝙈𝙖𝙣𝙖𝙜𝙚𝙢𝙚𝙣𝙩 𝙎𝙮𝙨𝙩𝙚𝙢 𝙨𝙞𝙢𝙥𝙡𝙞𝙛𝙞𝙚𝙨 𝙩𝙝𝙚 𝙥𝙧𝙤𝙘𝙚𝙨𝙨 𝙤𝙛 𝙩𝙞𝙢𝙚𝙩𝙖𝙗𝙡𝙚
+          𝙘𝙧𝙚𝙖𝙩𝙞𝙤𝙣 𝙖𝙣𝙙 𝙚𝙣𝙝𝙖𝙣𝙘𝙚𝙨 𝙩𝙝𝙚 𝙤𝙫𝙚𝙧𝙖𝙡𝙡 𝙖𝙘𝙖𝙙𝙚𝙢𝙞𝙘 𝙚𝙭𝙥𝙚𝙧𝙞𝙚𝙣𝙘𝙚 𝙛𝙤𝙧 𝙨𝙩𝙪𝙙𝙚𝙣𝙩𝙨 𝙖𝙣𝙙
+          𝙛𝙖𝙘𝙪𝙡𝙩𝙮. 𝙏𝙝𝙞𝙨 𝙥𝙖𝙜𝙚 𝙨𝙚𝙧𝙫𝙚𝙨 𝙖𝙨 𝙩𝙝𝙚 𝙨𝙩𝙖𝙧𝙩𝙞𝙣𝙜 𝙞𝙣𝙩𝙚𝙧𝙛𝙖𝙘𝙚 𝙬𝙞𝙩𝙝 𝙣𝙖𝙫𝙞𝙜𝙖𝙩𝙞𝙤𝙣
+          𝙖𝙣𝙙 𝙖𝙪𝙩𝙝𝙚𝙣𝙩𝙞𝙘𝙖𝙩𝙞𝙤𝙣 𝙛𝙚𝙖𝙩𝙪𝙧𝙚𝙨.
+        </p>
+      </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('contactModal')">&times;</span>
+        <h2>𝑪𝒐𝒏𝒕𝒂𝒄𝒕 𝑼𝒔</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-user" style="color: var(--gray); font-size: 1.2rem;"></i>
+            <p><strong>𝑵𝒂𝒎𝒆:</strong> SHAIK FAYAZ</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-envelope" style="color: var(--gray); font-size: 1.2rem;"></i>
+            <p><strong>𝑬𝒎𝒂𝒊𝒍:</strong> shaikfayaz73822@gmail.com</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-map-marker-alt" style="color: var(--gray); font-size: 1.2rem;"></i>
+            <p><strong>𝑨𝒅𝒅𝒓𝒆𝒔𝒔:</strong> Dept. of CSE, JNTUH, Hyderabad, Kukatpally</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-phone" style="color: var(--gray); font-size: 1.2rem;"></i>
+            <p><strong>𝑷𝒉𝒐𝒏𝒆:</strong> 7382259565</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mobile menu toggle
+      const hamburger = document.getElementById('hamburger');
+      const navLinks = document.getElementById('navLinks');
+      const overlay = document.getElementById('overlay');
+      
+      hamburger.addEventListener('click', function() {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+
+      // Close mobile menu when clicking on overlay
+      overlay.addEventListener('click', function() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      // Close mobile menu when clicking on a link
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('active');
+          overlay.classList.remove('active');
+        });
+      });
+      
+      function closeMenu() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      }
+
+      // Alert function
+      function showAlert(message, type = 'success') {
+        const alert = document.createElement('div');
+       alert.className = `alert alert-${type}`;
+        
+        let icon = '';
+        if (type === 'success') icon = '<i class="fas fa-check-circle"></i>';
+        else if (type === 'error') icon = '<i class="fas fa-exclamation-circle"></i>';
+        else if (type === 'warning') icon = '<i class="fas fa-exclamation-triangle"></i>';
+        
+       alert.innerHTML = `${icon} ${message}`;
+        document.body.appendChild(alert);
+        
+        // Auto remove alert after 5 seconds
+        setTimeout(() => {
+          alert.style.opacity = '0';
+          setTimeout(() => {
+            document.body.removeChild(alert);
+          }, 300);
+        }, 5000);
+      }
+
+      // Toggle menu display
+      function toggleMenu(event) {
+        const m = document.getElementById("menuItems");
+        m.classList.toggle("active");
+        event.stopPropagation();
+      }
+
+      // Close menu when clicking outside
+      document.addEventListener("click", function (event) {
+        const menu = document.getElementById("menuItems");
+        const toggleBtn = document.querySelector(".menu-toggle");
+      
+        if (menu.classList.contains("active") && !menu.contains(event.target) && !toggleBtn.contains(event.target)) {
+          menu.classList.remove("active");
+        }
+      });
+
+      // Get URL params
+      function getQueryParams() {
+        const p = new URLSearchParams(window.location.search);
+        return {
+          semester: p.get("semester"),
+          class: p.get("class"),
+          room: p.get("room"),
+          department: p.get("department"),
+        };
+      }
+
+      // Move selected option just under placeholder
+      function moveOptionToTop(selectElem, val) {
+        const opts = Array.from(selectElem.options);
+        const idx = opts.findIndex((o) => o.value === val);
+        if (idx > 1) {
+          const opt = opts[idx];
+          selectElem.remove(idx);
+          selectElem.add(opt, selectElem.options[1]);
+        }
+      }
+
+      // Function to end the semester and save the end date
+      function endSemester() {
+        const qp = getQueryParams();
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        const isoDate = `${yyyy}-${mm}-${dd}`;
+
+        if (!confirm("Are you sure you want to end the semester? This will clear timetable and subject data.")) return;
+
+        fetch("save_semester_date.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            semester: qp.semester,
+            class: qp.class,
+            room: qp.room,
+            department: qp.department,
+            type: "end",
+            date: isoDate
+          })
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.status === "success") {
+              showAlert("Semester ended and data reset successfully!");
+              
+              // Redirect back to stored hodlog page
+              const url = localStorage.getItem("hodlog_url");
+              if (url) {
+                window.location.href = url;
+              } else {
+                window.location.href = "hodlog.html"; // fallback
+              }
+            } else {
+              showAlert("Error ending semester: " + data.message, "error");
+            }
+          })
+          .catch((err) => {
+            console.error(err);
+            showAlert("An unexpected error occurred.", "error");
+          });
+      }
+
+      function startSemester() {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed
+        const yyyy = now.getFullYear();
+
+        const formattedDate = `${dd}/${mm}/${yyyy}`;      // For display
+        const isoDate = `${yyyy}-${mm}-${dd}`;            // For MySQL
+
+        const notice = document.getElementById("semesterStartNotice");
+        notice.textContent =`Semester Commencement From: ${formattedDate}`;
+
+        const qp = getQueryParams();
+
+        // Save start date to database
+        fetch("save_semester_date.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            semester: qp.semester,
+            class: qp.class,
+            room: qp.room,
+            department: qp.department,
+            type: "start",
+            date: isoDate
+          })
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.status !== "success") {
+              showAlert("Error saving date: " + data.message, "error");
+            } else {
+              showAlert("Semester start date saved successfully!", "success");
+            }
+          })
+          .catch(err => {
+            console.error(err);
+            showAlert("An error occurred while saving semester date.", "error");
+          });
+      }
+
+      // Inside DOMContentLoaded block
+      const qp = getQueryParams();
+
+     fetch(`get_semester_dates.php?${new URLSearchParams(qp)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "success" && data.start_date) {
+         // Ensure the date is in the expected format before splitting
+      let dateStr = data.start_date;
+      
+      // If date contains time part, extract just the date
+      if (dateStr.includes(' ')) {
+        dateStr = dateStr.split(' ')[0];
+      }
+      
+      // Check if date is in YYYY-MM-DD format
+      if (dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) {
+        const [yyyy, mm, dd] = dateStr.split("-");
+        const formatted = `${dd}/${mm}/${yyyy}`;
+        document.getElementById("semesterStartNotice").textContent = `Semester Commencement From: ${formatted}`;
+      } else {
+        // If date is in a different format, display it as is
+        document.getElementById("semesterStartNotice").textContent = `Semester Commencement From: ${dateStr}`;
+      }
+    }
+  })
+  .catch(err => {
+    console.error(err);
+    showAlert("Error fetching semester dates.", "error");
+  });
+
+      // Setup two-section checkbox logic
+      function setupTwoSectionCheckboxes() {
+        document.querySelectorAll(".two-section-checkbox").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const cell = cb.closest("td");
+            const next = cell.nextElementSibling;
+            if (cb.checked) {
+              cell.colSpan = 2;
+              if (next) next.style.display = "none";
+            } else {
+              cell.colSpan = 1;
+              if (next) next.style.display = "";
+            }
+          });
+        });
+      }
+
+      // Fetch and pre-select saved entries
+      function fetchTimetable() {
+        const qp = getQueryParams();
+        return fetch(
+          `get_timetable.php?semester=${qp.semester}&class=${qp.class}&room=${qp.room}&department=${qp.department}`
+        )
+          .then((r) => r.json())
+          .then((data) => {
+            data.forEach((entry) => {
+              const day = entry.day;
+              const time = entry.time_slot;
+              const subj = entry.subject;
+              const two = +entry.two_sections === 1;
+              const sel = document.querySelector(
+                `tr[data-day="${day}"] select.subjectDropdown[data-time="${time}"]`
+              );
+              if (!sel) return;
+              sel.value = subj;
+              moveOptionToTop(sel, subj);
+              if (two) {
+                const cb = sel
+                  .closest("td")
+                  .querySelector(".two-section-checkbox");
+                cb.checked = true;
+                cb.dispatchEvent(new Event("change"));
+              }
+            });
+          })
+          .catch(err => {
+            console.error(err);
+            showAlert("Error fetching timetable data.", "error");
+          });
+      }
+
+      // Save timetable
+      function saveTimetable() {
+        const qp = getQueryParams();
+        const rows = document.querySelectorAll("#timetable tbody tr");
+        const payload = [];
+        rows.forEach((row) => {
+          const day = row.dataset.day;
+          row.querySelectorAll(".slot").forEach((slot) => {
+            const sel = slot.querySelector("select.subjectDropdown");
+            const cb = slot.querySelector(".two-section-checkbox");
+            if (!sel) return;
+            const subj = sel.value;
+            const time = sel.dataset.time;
+            const two = cb ? cb.checked : false;
+            if (subj)
+              payload.push({
+                day,
+                time,
+                subject: subj,
+                twoSections: two,
+                semester: qp.semester,
+                class: qp.class,
+                room: qp.room,
+                department: qp.department,
+              });
+          });
+        });
+
+        fetch("save_timetable.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+          .then(response => response.text())
+          .then(data => {
+            if (data.trim() === "Success") {
+              showAlert("Timetable saved successfully!", "success");
+            } else {
+              showAlert(data, "error"); // Show server message if conflict or error
+            }
+          })
+          .catch((error) => {
+            console.error(error);
+            showAlert("An error occurred while saving!", "error");
+          });
+      }
+
+      // Navigation
+      function navigateToHome() {
+        window.location.href = "first.html";
+      }
+      
+      function goToCT2() {
+        window.location.href = `hodCT2.html?${new URLSearchParams(
+          getQueryParams()
+        )}`;
+      }
+      function goToCT3() {
+        window.location.href = `hodCT3.html?${new URLSearchParams(
+          getQueryParams()
+        )}`;
+      }
+      function goToCT4() {
+        window.location.href = `student_list.html?${new URLSearchParams(
+          getQueryParams()
+        )}`;
+      }
+
+      // Add Subject popup
+      function openAddSubjectPopup() {
+        document.getElementById("addSubjectPopup").style.display = "flex";
+      }
+      function closeAddSubjectPopup() {
+        document.getElementById("addSubjectPopup").style.display = "none";
+      }
+      function saveNewSubject() {
+        const name = document.getElementById("newSubjectName").value.trim();
+        if (!name) return showAlert("Please enter a subject name.", "warning");
+        const qp = getQueryParams();
+        fetch("save_subject.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            subject: name,
+            semester: qp.semester,
+            class: qp.class,
+            room: qp.room,
+            department: qp.department,
+          }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.status === "success") {
+              showAlert(data.message, "success");
+              closeAddSubjectPopup();
+              // Refresh the page to show the new subject in dropdowns
+              window.location.reload();
+            } else showAlert("Error: " + data.message, "error");
+          })
+          .catch(err => {
+            console.error(err);
+            showAlert("An error occurred while adding the subject.", "error");
+          });
+      }
+
+      // Modal control functions
+      function showInfo(type) {
+        const id = type === "about" ? "aboutModal" : "contactModal";
+        document.getElementById(id).style.display = "flex";
+      }
+      
+      function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+      }
+      
+      // Close modal when clicking outside
+      window.onclick = function(event) {
+        if (event.target.classList.contains("modal")) {
+          event.target.style.display = "none";
+        }
+      };
+
+      // Logout function
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          window.location.href = "adlogin.html";
+        }
+      }
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", () => {
+        // Fetch query parameters from the URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const semester = urlParams.get('semester');
+        const className = urlParams.get('class');
+        const room = urlParams.get('room');
+        const department = urlParams.get('department');
+      
+        // Display class and section
+        document.getElementById("class").textContent = className;
+        document.getElementById("section").textContent = semester;
+      
+        // Fetch subjects based on query parameters
+       fetch(`get_subjects.php?semester=${semester}&class=${className}&room=${room}&department=${department}`)
+          .then(r => r.json())
+          .then(data => {
+            console.log(data); // For debugging
+
+            // Populate subjects
+            if (data.status === "success" && Array.isArray(data.subjects)) {
+              document.querySelectorAll(".subjectDropdown").forEach(dd => {
+                // Clear existing options
+                while (dd.options.length > 1) {
+                  dd.remove(1);
+                }
+                
+                // Add new options
+                data.subjects.forEach(subj => dd.add(new Option(subj, subj)));
+              });
+            } else {
+              console.error("No subjects found", data);
+              showAlert("No subjects found. Please add subjects first.", "warning");
+            }
+
+            // Show semester start date
+            if (data.start_date) {
+              const [yyyy, mm, dd] = data.start_date.split("-");
+            const formatted = `${dd}/${mm}/${yyyy}`;
+            document.getElementById("semesterStartNotice").textContent = `Semester Commencement From: ${formatted}`;
+            }
+          })
+          .then(() => {
+            setupTwoSectionCheckboxes();
+            return fetchTimetable();
+          })
+          .catch(err => {
+            console.error("Error fetching subjects:", err);
+            showAlert("Error fetching subjects. Please try again.", "error");
+          });
+      });
+    </script>
+  </body>
+</html>

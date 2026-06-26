@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Timetable Selection</title>
+    <link rel="icon" href="pic.png" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --primary-dark: #1a1a1a;
+        --primary-medium: #333333;
+        --primary-light: #f5f5f5;
+        --gray-light: #e0e0e0;
+        --gray-medium: #9e9e9e;
+        --gray-dark: #424242;
+        --gray: #808080;
+        --white: #ffffff;
+        --black: #000000;
+        --transition: all 0.3s ease;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: url("back.jpg") no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      /* Header Styles - Matching previous design */
+      .header {
+        width: 100%;
+        padding: 15px 30px;
+        background-color: var(--gray);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--black);
+        position: fixed;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        font-size: 1.5rem;
+        color: var(--black);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+
+      .logo img {
+        height: 40px;
+        margin-right: 12px;
+        border-radius: 50%;
+        transition: var(--transition);
+      }
+
+      .logo img:hover {
+        transform: rotate(10deg) scale(1.05);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: var(--black);
+        margin-left: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        position: relative;
+        transition: var(--transition);
+        padding: 5px 0;
+      }
+
+      .nav-links a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--black);
+        transition: var(--transition);
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 5px;
+        z-index: 1001;
+      }
+
+      .hamburger span {
+        width: 25px;
+        height: 3px;
+        background-color: var(--black);
+        margin: 3px 0;
+        transition: var(--transition);
+        border-radius: 3px;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: rotate(-45deg) translate(-5px, 6px);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: rotate(45deg) translate(-5px, -6px);
+      }
+
+      /* Overlay for mobile menu */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      /* Main Container - Centered */
+      .main-container {
+        flex-grow: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 100px 20px 50px;
+        position: relative;
+      }
+
+      .main-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 1;
+      }
+
+      /* Form Container */
+      .form-box {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 500px;
+        background-color: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 40px;
+        animation: fadeInUp 1s ease;
+        margin: 0 auto;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .form-box h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      /* Form Styling */
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--primary-dark);
+        font-size: 1rem;
+      }
+
+      .form-group select {
+        width: 100%;
+        padding: 12px 15px;
+        font-size: 1rem;
+        border: 1px solid var(--gray-light);
+        border-radius: 8px;
+        background-color: var(--white);
+        color: var(--primary-dark);
+        transition: var(--transition);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      .form-group select:focus {
+        outline: none;
+        border-color: var(--gray);
+        box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
+      }
+
+      /* Button Group */
+      .button-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 30px;
+      }
+
+      .cancel-btn, .next-btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .cancel-btn {
+        background-color: var(--gray);
+        color: var(--white);
+      }
+
+      .cancel-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .next-btn {
+        background-color: var(--gray);
+        color: var(--white);
+      }
+
+      .next-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-icon {
+        width: 18px;
+        height: 18px;
+        margin-left: 8px;
+      }
+
+      /* Modal Styles - Improved */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s ease;
+        justify-content: center;
+        align-items: center;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .modal-content {
+        background-color: var(--white);
+        padding: 30px;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease;
+        position: relative;
+        margin: 0 auto;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        color: var(--primary-dark);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--gray-light);
+        font-weight: 700;
+      }
+
+      .modal-content p {
+        color: var(--gray-dark);
+        line-height: 1.6;
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .modal-content strong {
+        color: var(--primary-medium);
+        font-weight: 600;
+      }
+
+      .close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        color: var(--gray-medium);
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: var(--transition);
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: var(--gray-light);
+      }
+
+      .close:hover {
+        color: var(--white);
+        background-color: var(--gray-dark);
+        transform: rotate(90deg);
+      }
+
+      /* Contact info styling */
+      .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .contact-item i {
+        color: var(--gray);
+        font-size: 1.2rem;
+        width: 24px;
+        text-align: center;
+      }
+
+      /* Alert styling */
+      .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: slideDown 0.3s ease;
+      }
+
+      @keyframes slideDown {
+        from {
+          transform: translateY(-20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .alert-success {
+        background-color: rgba(76, 175, 80, 0.1);
+        color: #4caf50;
+        border-left: 4px solid #4caf50;
+      }
+
+      .alert-error {
+        background-color: rgba(244, 67, 54, 0.1);
+        color: #f44336;
+        border-left: 4px solid #f44336;
+      }
+
+      .alert-warning {
+        background-color: rgba(255, 152, 0, 0.1);
+        color: #ff9800;
+        border-left: 4px solid #ff9800;
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 768px) {
+        .header {
+          padding: 15px 20px;
+        }
+
+        .logo {
+          font-size: 1.3rem;
+        }
+
+        .logo img {
+          height: 35px;
+        }
+
+        .nav-links {
+          position: fixed;
+          top: 70px;
+          right: -70%;
+          width: 70%;
+          height: calc(100vh - 70px);
+          background-color: var(--gray);
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: center;
+          padding-top: 50px;
+          transition: var(--transition);
+          box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links.active {
+          right: 0;
+        }
+
+        .nav-links a {
+          margin: 15px 0;
+          font-size: 1.2rem;
+          width: 100%;
+          text-align: center;
+          padding: 15px;
+          transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links a::after {
+          display: none;
+        }
+
+        .hamburger {
+          display: flex;
+        }
+
+        .main-container {
+          padding: 80px 15px 30px;
+        }
+
+        .form-box {
+          padding: 30px 20px;
+        }
+
+        .form-box h2 {
+          font-size: 1.5rem;
+        }
+
+        .button-group {
+          flex-direction: column;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 25px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .form-box h2 {
+          font-size: 1.3rem;
+        }
+
+        .form-group label {
+          font-size: 0.9rem;
+        }
+
+        .form-group select {
+          padding: 10px 12px;
+          font-size: 0.9rem;
+        }
+
+        .cancel-btn, .next-btn {
+          padding: 10px 15px;
+          font-size: 0.9rem;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 20px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.4rem;
+        }
+
+        .modal-content p {
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header - Matching previous design -->
+    <header class="header">
+      <div class="logo">
+        <img src="icon.png" alt="Logo Icon" />
+        <span>𝑼𝒏𝒊𝒗𝒆𝒓𝒔𝒊𝒕𝒚 𝑴𝒂𝒏𝒂𝒈𝒆𝒎𝒆𝒏𝒕 𝑺𝒚𝒔𝒕𝒆𝒎</span>
+      </div>
+      <nav class="nav-links" id="navLinks">
+        <a href="#" onclick="navigateToHome(); closeMenu()">𝑯𝒐𝒎𝒆</a>
+        <a href="#" onclick="showInfo('about'); closeMenu()">𝑨𝒃𝒐𝒖𝒕</a>
+        <a href="#" onclick="showInfo('contact'); closeMenu()">𝑪𝒐𝒏𝒕𝒂𝒄𝒕</a>
+        <a href="#" onclick="logout(); closeMenu()">𝑳𝒐𝒈𝒐𝒖𝒕</a>
+      </nav>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </header>
+
+    <!-- Overlay for mobile menu -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Container - Centered -->
+    <div class="main-container">
+      <div class="form-box">
+        <h2>𝑺𝒆𝒍𝒆𝒄𝒕 𝑫𝒆𝒕𝒂𝒊𝒍𝒔 𝒇𝒐𝒓 𝑻𝒊𝒎𝒆𝒕𝒂𝒃𝒍𝒆</h2>
+        
+        <!-- Alert container -->
+        <div id="alertContainer"></div>
+        
+        <form id="timetableForm">
+          <div class="form-group">
+            <label for="class">𝑪𝒍𝒂𝒔𝒔</label>
+            <select id="class" required onchange="updateSemesterOptions()">
+              <option value="">𝑺𝒆𝒍𝒆𝒄𝒕 𝒄𝒍𝒂𝒔𝒔</option>
+              <option value="Regular">Regular</option>
+              <option value="IDP">IDP</option>
+              <option value="IDDMP">IDDMP</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="semester">𝑺𝒆𝒎𝒆𝒔𝒕𝒆𝒓</label>
+            <select id="semester" required>
+              <option value="">𝑺𝒆𝒍𝒆𝒄𝒕 𝒔𝒆𝒎𝒆𝒔𝒕𝒆𝒓</option>
+              <!-- Options will be populated based on class selection -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="room">𝑺𝒆𝒍𝒆𝒄𝒕 𝑹𝒐𝒐𝒎</label>
+            <select id="room" required>
+              <option value="">𝑺𝒆𝒍𝒆𝒄𝒕 𝑹𝒐𝒐𝒎</option>
+              <!-- G1 to G11 -->
+              <option value="G1">G1</option>
+              <option value="G2">G2</option>
+              <option value="G3">G3</option>
+              <option value="G4">G4</option>
+              <option value="G5">G5</option>
+              <option value="G6">G6</option>
+              <option value="G7">G7</option>
+              <option value="G8">G8</option>
+              <option value="G9">G9</option>
+              <option value="G10">G10</option>
+              <option value="G11">G11</option>
+              <!-- 101 to 110 -->
+              <option value="101">101</option>
+              <option value="102">102</option>
+              <option value="103">103</option>
+              <option value="104">104</option>
+              <option value="105">105</option>
+              <option value="106">106</option>
+              <option value="107">107</option>
+              <option value="108">108</option>
+              <option value="109">109</option>
+              <option value="110">110</option>
+              <!-- 201 to 210 -->
+              <option value="201">201</option>
+              <option value="202">202</option>
+              <option value="203">203</option>
+              <option value="204">204</option>
+              <option value="205">205</option>
+              <option value="206">206</option>
+              <option value="207">207</option>
+              <option value="208">208</option>
+              <option value="209">209</option>
+              <option value="210">210</option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button type="button" class="cancel-btn" onclick="navigateToHome()">
+              𝑪𝒂𝒏𝒄𝒆𝒍 <img src="cancel.png" alt="Cancel Icon" class="btn-icon" />
+            </button>
+            <button type="submit" class="next-btn">
+              𝑵𝒆𝒙𝒕 <img src="signin.png" alt="Next Icon" class="btn-icon" />
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('aboutModal')">&times;</span>
+        <h2>𝑨𝒃𝒐𝒖𝒕 𝑻𝒉𝒊𝒔 𝑾𝒆𝒃𝒔𝒊𝒕𝒆</h2>
+        <p>
+          𝙏𝙞𝙢𝙢𝙩𝙖𝙝𝙡𝙚 𝙈𝙖𝙣𝙖𝙜𝙚𝙢𝙢𝙣𝙩 𝙎𝙮𝙨𝙩𝙚𝙢 𝙨𝙞𝙢𝙥𝙡𝙞𝙛𝙞𝙚𝙨 𝙩𝙝𝙚 𝙥𝙧𝙤𝙘𝙚𝙨𝙨 𝙤𝙛 𝙩𝙞𝙢𝙢𝙩𝙖𝙗𝙡𝙚
+          𝙘𝙧𝙚𝙖𝙩𝙞𝙤𝙣 𝙖𝙣𝙙 𝙚𝙣𝙝𝙖𝙣𝙘𝙚𝙨 𝙩𝙝𝙚 𝙤𝙭𝙚𝙧𝙖𝙡𝙡 𝙖𝙘𝙘𝙖𝙙𝙚𝙢𝙢𝙢𝙣𝙩 𝙛𝙚𝙖𝙩𝙪𝙧𝙚𝙨.
+        </p>
+        <p>
+          𝙏𝙝𝙞𝙨 𝙥𝙖𝙜𝙚 𝙨𝙚𝙧𝙫𝙚𝙨 𝙖𝙨 𝙩𝙝𝙚 𝙨𝙩𝙖𝙧𝙩𝙞𝙣𝙜 𝙞𝙣𝙩𝙚𝙧𝙛𝙖𝙘𝙚 𝙬𝙞𝙩𝙝 𝙣𝙖𝙫𝙞𝙜𝙖𝙩𝙞𝙤𝙣
+          𝙖𝙣𝙙 𝙖𝙪𝙩𝙩𝙚𝙣𝙩𝙞𝙖𝙩𝙞𝙤𝙣 𝙛𝙚𝙖𝙩𝙪𝙧𝙚𝙨.
+        </p>
+      </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('contactModal')">&times;</span>
+        <h2>𝑪𝒐𝒏𝒕𝒂𝒄𝒕 𝑼𝒔</h2>
+        <div class="contact-info">
+          <div class="contact-item">
+            <i class="fas fa-user"></i>
+            <p><strong>Name:</strong> SHAIK FAYAZ</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-envelope"></i>
+            <p><strong>Email:</strong> sahaikfayaz73822@gmail.com</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <p><strong>Address:</strong> Dept. of CSE, JNTUH, Hyderabad, Kukatpally</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-phone"></i>
+            <p><strong>Phone:</strong> 7382259565</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mobile menu toggle
+      const hamburger = document.getElementById('hamburger');
+      const navLinks = document.getElementById('navLinks');
+      const overlay = document.getElementById('overlay');
+      
+      hamburger.addEventListener('click', function() {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+
+      // Close mobile menu when clicking on overlay
+      overlay.addEventListener('click', function() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      // Close mobile menu when clicking on a link
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('active');
+          overlay.classList.remove('active');
+        });
+      });
+      
+      function closeMenu() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      }
+
+      // Alert function
+      function showAlert(message, type) {
+        const alertContainer = document.getElementById('alertContainer');
+        const alert = document.createElement('div');
+alert.className = `alert alert-${type}`;
+        
+        let icon = '';
+        if (type === 'success') icon = '<i class="fas fa-check-circle"></i>';
+        else if (type === 'error') icon = '<i class="fas fa-exclamation-circle"></i>';
+        else if (type === 'warning') icon = '<i class="fas fa-exclamation-triangle"></i>';
+        
+alert.innerHTML = `${icon} ${message}`;
+        alertContainer.appendChild(alert);
+        
+        // Auto remove alert after 5 seconds
+        setTimeout(() => {
+          alert.style.opacity = '0';
+          setTimeout(() => {
+            if (alertContainer.contains(alert)) {
+              alertContainer.removeChild(alert);
+            }
+          }, 300);
+        }, 5000);
+      }
+
+      // Update semester options based on class selection
+      function updateSemesterOptions() {
+  const classSelect = document.getElementById('class');
+  const semesterSelect = document.getElementById('semester');
+
+  // Clear existing options except the first one
+  while (semesterSelect.options.length > 1) {
+    semesterSelect.remove(1);
+  }
+
+  if (classSelect.value === 'IDP') {
+    for (let year = 1; year <= 5; year++) {
+      for (let sem = 1; sem <= 2; sem++) {
+        const option = document.createElement('option');
+        option.value = `${year}-${sem}`;
+        option.textContent = `${year}-${sem}`;
+        semesterSelect.appendChild(option);
+      }
+    }
+  } else {
+    for (let year = 1; year <= 4; year++) {
+      for (let sem = 1; sem <= 2; sem++) {
+        const option = document.createElement('option');
+        option.value = `${year}-${sem}`;
+        option.textContent = `${year}-${sem}`;
+        semesterSelect.appendChild(option);
+      }
+    }
+  }
+}
+
+      // Modal control functions
+      function navigateToHome() {
+        window.location.href = "first.html";
+      }
+      
+      function showInfo(type) {
+        const id = type === "about" ? "aboutModal" : "contactModal";
+        document.getElementById(id).style.display = "flex";
+      }
+      
+      function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+      }
+      
+      // Close modal when clicking outside
+      window.onclick = function(event) {
+        if (event.target.classList.contains("modal")) {
+          event.target.style.display = "none";
+        }
+      };
+
+      // Form submission
+      document.addEventListener("DOMContentLoaded", function () {
+        // Extract department from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const department = urlParams.get("department");
+        
+        // Event listener for form submission
+        document.getElementById("timetableForm").addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          const semester = document.getElementById("semester").value;
+          const classValue = document.getElementById("class").value;
+          const room = document.getElementById("room").value;
+
+          if (!semester || !classValue || !room) {
+            showAlert("Please select all fields!", "warning");
+            return;
+          }
+          
+        fetch(
+  `check_log.php?semester=${encodeURIComponent(semester)}&class=${encodeURIComponent(classValue)}&room=${encodeURIComponent(room)}`
+)
+
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.exact_match) {
+                  window.location.href = `hodCT1.html?semester=${encodeURIComponent(semester)}&class=${encodeURIComponent(classValue)}&room=${encodeURIComponent(room)}&department=${encodeURIComponent(department)}`;
+
+              } else if (data.room_conflict) {
+                showAlert("This room is already assigned to another semester/class. Please select a different room.", "error");
+              } else if (data.semclass_conflict) {
+                showAlert("This semester/class is already assigned to another room. Please select a different combination.", "error");
+              } else {
+                // Proceed to insert
+                const formData = new FormData();
+                formData.append("semester", semester);
+                formData.append("class", classValue);
+                formData.append("room", room);
+                formData.append("department", department);
+
+                fetch("insert_log.php", {
+                  method: "POST",
+                  body: formData,
+                })
+                  .then((response) => response.text())
+                  .then((result) => {
+                    if (result.trim() === "success") {
+  window.location.href = `hodCT1.html?semester=${encodeURIComponent(semester)}&class=${encodeURIComponent(classValue)}&room=${encodeURIComponent(room)}&department=${encodeURIComponent(department)}`;
+} else {
+  showAlert("Error saving data to log!", "error");
+}
+                  })
+                  .catch((error) => {
+                    console.error("Insert Error:", error);
+                    showAlert("Something went wrong during insertion.", "error");
+                  });
+              }
+            })
+            .catch((error) => {
+              console.error("Fetch Error:", error);
+              showAlert("Failed to check log. Please try again.", "error");
+            });
+        });
+      });
+
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          window.location.href = "adlogin.html";
+        }
+      }
+
+      // Save the full URL to localStorage when HOD log page is opened
+      document.addEventListener("DOMContentLoaded", function () {
+        localStorage.setItem("hodlog_url", window.location.href);
+      });
+    </script>
+  </body>
+</html>

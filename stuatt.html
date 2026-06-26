@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Attendance Overview</title>
+    <link rel="icon" href="pic.png" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --primary-dark: #1a1a1a;
+        --primary-medium: #333333;
+        --primary-light: #f5f5f5;
+        --gray-light: #e0e0e0;
+        --gray-medium: #9e9e9e;
+        --gray-dark: #424242;
+        --gray: #808080;
+        --white: #ffffff;
+        --black: #000000;
+        --transition: all 0.3s ease;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: url("back.jpg") no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      /* Header Styles - Matching previous design */
+      .header {
+        width: 100%;
+        padding: 15px 30px;
+        background-color: var(--gray);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--black);
+        position: fixed;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        font-size: 1.5rem;
+        color: var(--black);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+
+      .logo img {
+        height: 40px;
+        margin-right: 12px;
+        border-radius: 50%;
+        transition: var(--transition);
+      }
+
+      .logo img:hover {
+        transform: rotate(10deg) scale(1.05);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: var(--black);
+        margin-left: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        position: relative;
+        transition: var(--transition);
+        padding: 5px 0;
+      }
+
+      .nav-links a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--black);
+        transition: var(--transition);
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 5px;
+        z-index: 1001;
+      }
+
+      .hamburger span {
+        width: 25px;
+        height: 3px;
+        background-color: var(--black);
+        margin: 3px 0;
+        transition: var(--transition);
+        border-radius: 3px;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: rotate(-45deg) translate(-5px, 6px);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: rotate(45deg) translate(-5px, -6px);
+      }
+
+      /* Overlay for mobile menu */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      /* Main Container - Centered */
+      .main-container {
+        flex-grow: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 100px 20px 50px;
+        position: relative;
+      }
+
+      .main-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 1;
+      }
+
+      /* Attendance Container - Centered */
+      .attendance-container {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 1200px;
+        background-color: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 30px;
+        animation: fadeInUp 1s ease;
+        margin: 0 auto;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .page-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin-bottom: 30px;
+        text-align: center;
+        position: relative;
+      }
+
+      .page-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--gray-dark), var(--gray), var(--gray-light));
+        border-radius: 3px;
+      }
+
+      /* Table Styles */
+      .table-wrapper {
+        overflow-x: auto;
+        margin-bottom: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: var(--white);
+        min-width: 700px;
+      }
+
+      thead {
+        background-color: var(--gray);
+        color: var(--white);
+      }
+
+      th {
+        padding: 15px 10px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+      }
+
+      td {
+        padding: 15px 10px;
+        text-align: center;
+        border-bottom: 1px solid var(--gray-light);
+        font-size: 0.9rem;
+        color: var(--primary-medium);
+      }
+
+      tbody tr {
+        transition: var(--transition);
+      }
+
+      tbody tr:hover {
+        background-color: rgba(128, 128, 128, 0.05);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .percentage {
+        font-weight: 600;
+        color: var(--primary-dark);
+      }
+
+      .view-btn {
+        background-color: var(--gray);
+        color: var(--white);
+        border: none;
+        padding: 8px 15px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      .view-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+      }
+
+      /* Chart Section */
+      .chart-section {
+        margin-bottom: 30px;
+      }
+
+      .chart-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      #bar-chart {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        overflow-x: auto;
+        gap: 15px;
+        height: 280px;
+        padding: 10px;
+        border-left: 2px solid var(--gray-light);
+        border-bottom: 2px solid var(--gray-light);
+        background-color: var(--primary-light);
+        border-radius: 8px;
+      }
+
+      .bar-column {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 70px;
+      }
+
+      .bar {
+        width: 100%;
+        background-color: var(--gray);
+        border-radius: 6px 6px 0 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        color: var(--white);
+        padding-bottom: 4px;
+        font-weight: 500;
+        transition: var(--transition);
+      }
+
+      .bar:hover {
+        background-color: var(--gray-dark);
+      }
+
+      .bar-label {
+        margin-top: 10px;
+        font-size: 0.8rem;
+        color: var(--primary-dark);
+        text-align: center;
+        font-weight: 500;
+      }
+
+      /* Footer with Back Button */
+      .footer {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .back-btn {
+        background-color: var(--gray);
+        color: var(--white);
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .back-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .back-btn i {
+        margin-right: 8px;
+      }
+
+      /* Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .modal-content {
+        background-color: var(--white);
+        margin: 10% auto;
+        padding: 30px;
+        border-radius: 10px;
+        width: 80%;
+        max-width: 500px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease;
+        position: relative;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        color: var(--primary-dark);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--gray-light);
+        font-family: 'Inter', sans-serif;
+      }
+
+      .modal-content p {
+        color: var(--gray-dark);
+        line-height: 1.6;
+        margin-bottom: 15px;
+        font-family: 'Inter', sans-serif;
+      }
+
+      .modal-content strong {
+        color: var(--primary-medium);
+      }
+
+      .close-btn {
+        color: var(--gray-dark);
+        background: none;
+        border: none;
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: var(--transition);
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+      }
+
+      .close-btn:hover {
+        color: var(--primary-dark);
+        background-color: var(--gray-light);
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 768px) {
+        .header {
+          padding: 15px 20px;
+        }
+
+        .logo {
+          font-size: 1.3rem;
+        }
+
+        .logo img {
+          height: 35px;
+        }
+
+        .nav-links {
+          position: fixed;
+          top: 70px;
+          right: -70%;
+          width: 70%;
+          height: calc(100vh - 70px);
+          background-color: var(--gray);
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: center;
+          padding-top: 50px;
+          transition: var(--transition);
+          box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links.active {
+          right: 0;
+        }
+
+        .nav-links a {
+          margin: 15px 0;
+          font-size: 1.2rem;
+          width: 100%;
+          text-align: center;
+          padding: 15px;
+          transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links a::after {
+          display: none;
+        }
+
+        .hamburger {
+          display: flex;
+        }
+
+        .main-container {
+          padding: 80px 15px 30px;
+        }
+
+        .attendance-container {
+          padding: 20px 15px;
+        }
+
+        .page-title {
+          font-size: 1.5rem;
+        }
+
+        th, td {
+          padding: 10px 5px;
+          font-size: 0.8rem;
+        }
+
+        .view-btn {
+          padding: 6px 10px;
+          font-size: 0.7rem;
+        }
+
+        #bar-chart {
+          height: 220px;
+          gap: 10px;
+        }
+
+        .bar-column {
+          width: 60px;
+        }
+
+        .bar-label {
+          font-size: 0.7rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .page-title {
+          font-size: 1.3rem;
+        }
+
+        th, td {
+          padding: 8px 3px;
+          font-size: 0.75rem;
+        }
+
+        .view-btn {
+          padding: 5px 8px;
+          font-size: 0.65rem;
+        }
+
+        #bar-chart {
+          height: 180px;
+          gap: 8px;
+        }
+
+        .bar-column {
+          width: 50px;
+        }
+
+        .bar-label {
+          font-size: 0.65rem;
+        }
+
+        .back-btn {
+          padding: 10px 20px;
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header - Matching previous design -->
+    <header class="header">
+      <div class="logo">
+        <img src="icon.png" alt="Logo Icon" />
+        <span>𝑼𝒏𝒊𝒗𝒆𝒓𝒔𝒊𝒕𝒚 𝑴𝒂𝒏𝒂𝒈𝒆𝒎𝒆𝒏𝒕 𝑺𝒚𝒔𝒕𝒆𝒎</span>
+      </div>
+      <nav class="nav-links" id="navLinks">
+        <a href="#" onclick="navigateToHome(); closeMenu()">𝑯𝒐𝒎𝒆</a>
+        <a href="#" onclick="navigateToDashboard(); closeMenu()">𝑫𝒂𝒔𝒉𝒃𝒐𝒂𝒓𝒅</a>
+        <a href="#" onclick="showInfo('about'); closeMenu()">𝑨𝒃𝒐𝒖𝒕</a>
+        <a href="#" onclick="showInfo('contact'); closeMenu()">𝑪𝒐𝒏𝒕𝒂𝒄𝒕</a>
+        <a href="#" onclick="logout(); closeMenu()">𝑳𝒐𝒈𝒐𝒖𝒕</a>
+      </nav>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </header>
+
+    <!-- Overlay for mobile menu -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Container - Centered -->
+    <div class="main-container">
+      <div class="attendance-container">
+        <h2 class="page-title">𝑨𝒕𝒕𝒆𝒏𝒅𝒂𝒏𝒄𝒆 𝑶𝒗𝒆𝒓𝒗𝒊𝒆𝒘</h2>
+        
+        <!-- Attendance Table -->
+        <div class="table-wrapper">
+          <table id="attendanceTable">
+            <thead>
+              <tr>
+                <th>𝑺𝒖𝒃𝒋𝒆𝒄𝒕</th>
+                <th>𝑪𝒍𝒂𝒔𝒔𝒆𝒔 𝑨𝒕𝒕𝒆𝒏𝒅𝒆𝒅</th>
+                <th>𝑻𝒐𝒕𝒂𝒍 𝑪𝒍𝒂𝒔𝒔𝒆𝒔</th>
+                <th>𝑷𝒆𝒓𝒄𝒆𝒏𝒕𝒂𝒈𝒆</th>
+                <th>𝑭𝒂𝒄𝒖𝒍𝒕𝒚</th>
+                <th>𝑫𝒆𝒕𝒂𝒊𝒍𝒔</th>
+              </tr>
+            </thead>
+            <tbody id="studentBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="chart-section">
+          <h3 class="chart-title">𝑨𝒕𝒕𝒆𝒏𝒅𝒂𝒏𝒄𝒆 𝑽𝒊𝒔𝒖𝒂𝒍𝒊𝒛𝒂𝒕𝒊𝒐𝒏</h3>
+          <div id="bar-chart"></div>
+        </div>
+
+        <!-- Footer with Back Button -->
+        <div class="footer">
+          <button class="back-btn" onclick="window.history.back()">
+            <i class="fas fa-arrow-left"></i>
+            Back
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div class="modal" id="infoModal">
+      <div class="modal-content">
+        <span class="close-btn" onclick="closeInfoModal()">&times;</span>
+        <h2 id="infoTitle"></h2>
+        <div id="infoBody"></div>
+      </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div class="modal" id="detailsModal">
+      <div class="modal-content">
+        <span class="close-btn" onclick="closeDetailsModal()">&times;</span>
+        <h2 id="detailsTitle">Attendance Details</h2>
+        <div id="detailsBody">Loading...</div>
+      </div>
+    </div>
+
+    <script>
+      // Mobile menu toggle
+      const hamburger = document.getElementById('hamburger');
+      const navLinks = document.getElementById('navLinks');
+      const overlay = document.getElementById('overlay');
+      
+      hamburger.addEventListener('click', function() {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+
+      // Close mobile menu when clicking on overlay
+      overlay.addEventListener('click', function() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      // Close mobile menu when clicking on a link
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('active');
+          overlay.classList.remove('active');
+        });
+      });
+      
+      function closeMenu() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      }
+
+      // Navigation functions
+      function navigateToHome() {
+        window.location.href = "index.html";
+      }
+      
+      function navigateToDashboard() {
+        // Get URL parameters to pass to dashboard
+        const params = new URLSearchParams(window.location.search);
+        const name = params.get("name") || "";
+        const roll = params.get("rollnumber") || "";
+        const department = params.get("department") || "";
+        
+        window.location.href = studentdashboard.html?name=${encodeURIComponent(name)}&rollnumber=${encodeURIComponent(roll)}&department=${encodeURIComponent(department)};
+      }
+      
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          window.location.href = "stulogin.html";
+        }
+      }
+
+      // Info modal
+      function showInfo(type) {
+        const modal = document.getElementById("infoModal");
+        const title = document.getElementById("infoTitle");
+        const body = document.getElementById("infoBody");
+        
+        if (type === "about") {
+          title.textContent = "𝑨𝒃𝒐𝒖𝒕";
+          body.innerHTML = `
+            <p>
+              𝙏𝙞𝙢𝙚𝙏𝙖𝙗𝙡𝙚 𝙈𝙖𝙣𝙖𝙜𝙚𝙢𝙚𝙣𝙩 𝙎𝙮𝙨𝙩𝙚𝙢 𝙨𝙞𝙢𝙥𝙡𝙞𝙛𝙞𝙚𝙨 𝙩𝙝𝙚 𝙥𝙧𝙤𝙘𝙚𝙨𝙨 𝙤𝙛 𝙩𝙞𝙢𝙚𝙩𝙖𝒃𝒍𝙚 𝙘𝙧𝙚𝙖𝙩𝙞𝙤𝙣 𝙖𝙣𝙙 𝙚𝙣𝙝𝙖𝙣𝙘𝙚𝙨 𝙩𝙝𝙚 𝙤𝙫𝙚𝙧𝙖𝙡𝙡 𝙖𝙘𝙖𝙙𝙚𝙢𝙞𝙘 𝙚𝙭𝙥𝙚𝙧𝙞𝙚𝙣𝙘𝙚 𝙛𝙤𝙧 𝙨𝙩𝙪𝙙𝙚𝙣𝙩𝙨 𝙖𝙣𝙙 𝙛𝙖𝙘𝙪𝙡𝙩𝙮.
+            </p>`;
+        } else {
+          title.textContent = "𝑪𝒐𝒏𝒕𝒂𝒄𝒕 𝑼𝒔";
+          body.innerHTML = `
+            <p>
+              <strong>𝑬𝒎𝒂𝒊𝒍:</strong> 𝒔𝒉𝒂𝒊𝒌𝒇𝒂𝒚𝒂𝒛73822@𝒈𝒎𝒂𝒊𝒍.𝒄𝒐𝒎<br>
+              <strong>𝑷𝒉𝒐𝒏𝒆:</strong> 7382259565<br>
+              <strong>𝑨𝒅𝒅𝒓𝒆𝒔𝒔:</strong> 𝑲𝒖𝒌𝒂𝒕𝒑𝒂𝒍𝒍𝒚, 𝑯𝒚𝒅𝒆𝒓𝒂𝒃𝒂𝒅, 𝑰𝒏𝒅𝒊𝒂<br>
+              <strong>𝑭𝒐𝒍𝒍𝒐𝒘 𝒖𝒔:</strong> 𝑭𝒂𝒄𝒆𝒃𝒐𝒐𝒌 | 𝑻𝒘𝒊𝒕𝒕𝒆𝒓 | 𝑰𝒏𝒔𝒕𝒂𝒈𝒓𝒂𝒎
+            </p>`;
+        }
+        modal.style.display = "block";
+      }
+      
+      function closeInfoModal() {
+        document.getElementById("infoModal").style.display = "none";
+      }
+
+      function closeDetailsModal() {
+        document.getElementById("detailsModal").style.display = "none";
+      }
+      
+      window.onclick = function (event) {
+        const infoModal = document.getElementById("infoModal");
+        const detailsModal = document.getElementById("detailsModal");
+        if (event.target === infoModal) {
+          infoModal.style.display = "none";
+        }
+        if (event.target === detailsModal) {
+          detailsModal.style.display = "none";
+        }
+      };
+
+      // Fetch and render attendance
+      const params = new URLSearchParams(window.location.search);
+      const roll = params.get("rollnumber");
+      fetch(get_attendance.php?rollnumber=${encodeURIComponent(roll)})
+        .then((res) => res.json())
+        .then((data) => {
+          const tbody = document.getElementById("studentBody");
+          const chart = document.getElementById("bar-chart");
+          if (!data.length) {
+            tbody.innerHTML =
+              '<tr><td colspan="6">No attendance data found.</td></tr>';
+            return;
+          }
+          data.sort((a, b) => a.subject.localeCompare(b.subject));
+          data.forEach((rec) => {
+            const pct = parseFloat(rec.percentage);
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${rec.subject}</td>
+                      <td>${rec.classes_attended}</td>
+                      <td>${rec.total_classes}</td>
+                      <td class="percentage">${pct}%</td>
+                      <td>${rec.faculty}</td>
+                      <td><button class="view-btn" onclick="viewDetails('${rec.subject}', '${rec.faculty}')">View</button></td>`;
+            tbody.appendChild(tr);
+
+            const col = document.createElement("div");
+            col.className = "bar-column";
+
+            const bar = document.createElement("div");
+            bar.className = "bar";
+            bar.style.height = pct * 2.5 + "px";
+            bar.innerText = pct + "%";
+
+            const label = document.createElement("div");
+            label.className = "bar-label";
+            label.innerText = rec.subject;
+
+            col.append(bar, label);
+            chart.append(col);
+          });
+        })
+        .catch((err) => console.error("Error fetching attendance:", err));
+
+      function viewDetails(subject, faculty) {
+        const modal = document.getElementById("detailsModal");
+        const body = document.getElementById("detailsBody");
+        const roll = new URLSearchParams(window.location.search).get(
+          "rollnumber"
+        );
+        document.getElementById(
+          "detailsTitle"
+        ).textContent = Attendance Details - ${subject};
+
+        body.innerHTML = "Loading...";
+
+        fetch(
+          `get_attendance_details.php?rollnumber=${encodeURIComponent(
+            roll
+          )}&subject=${encodeURIComponent(
+            subject
+          )}&faculty=${encodeURIComponent(faculty)}`
+        )
+          .then((res) => res.json())
+          .then((records) => {
+            if (!records.length) {
+              body.innerHTML =
+                "<p>No attendance records found for this subject.</p>";
+              return;
+            }
+
+            let html =
+              "<table style='width: 100%; border-collapse: collapse;'>";
+            html +=
+              "<tr><th style='border: 1px solid #ddd; padding: 8px;'>Date</th><th style='border: 1px solid #ddd; padding: 8px;'>Status</th></tr>";
+
+            records.forEach((r) => {
+              html += `<tr>
+                  <td style='border: 1px solid #ddd; padding: 8px;'>${r.date}</td>
+                  <td style='border: 1px solid #ddd; padding: 8px;'>${r.attendance_status}</td>
+                 </tr>`;
+            });
+
+            html += "</table>";
+            body.innerHTML = html;
+          })
+          .catch(() => {
+            body.innerHTML =
+              "<p>Error fetching details. Please try again later.</p>";
+          });
+
+        modal.style.display = "block";
+      }
+    </script>
+  </body>
+</html>

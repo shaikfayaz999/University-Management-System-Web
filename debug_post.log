@@ -1,0 +1,73 @@
+Array
+(
+    [name] => Mana
+    [rollnumber] => 49
+    [email] => mana@gmail.com
+    [department] => cse
+    [course] => btech
+    [year_sem] => 2-1
+    [password] => mana
+    [confirm_password] => mana
+)
+
+Array
+(
+    [photos] => Array
+        (
+            [name] => Array
+                (
+                    [0] => 1000114449.jpg
+                    [1] => 1000114448.jpg
+                    [2] => 1000114443.jpg
+                    [3] => 1000114442.jpg
+                    [4] => 1000114446.jpg
+                )
+
+            [full_path] => Array
+                (
+                    [0] => 1000114449.jpg
+                    [1] => 1000114448.jpg
+                    [2] => 1000114443.jpg
+                    [3] => 1000114442.jpg
+                    [4] => 1000114446.jpg
+                )
+
+            [type] => Array
+                (
+                    [0] => image/jpeg
+                    [1] => image/jpeg
+                    [2] => image/jpeg
+                    [3] => image/jpeg
+                    [4] => image/jpeg
+                )
+
+            [tmp_name] => Array
+                (
+                    [0] => /tmp/phpbu0KXv
+                    [1] => /tmp/phpDA0nxU
+                    [2] => /tmp/phpsbAdez
+                    [3] => /tmp/phpXolK98
+                    [4] => /tmp/phpKVk7Lj
+                )
+
+            [error] => Array
+                (
+                    [0] => 0
+                    [1] => 0
+                    [2] => 0
+                    [3] => 0
+                    [4] => 0
+                )
+
+            [size] => Array
+                (
+                    [0] => 3543718
+                    [1] => 3303251
+                    [2] => 2702961
+                    [3] => 3441692
+                    [4] => 3307903
+                )
+
+        )
+
+)

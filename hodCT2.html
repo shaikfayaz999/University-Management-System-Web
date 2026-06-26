@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Assign Faculty to Subjects</title>
+    <link rel="icon" href="pic.png" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --primary-dark: #1a1a1a;
+        --primary-medium: #333333;
+        --primary-light: #f5f5f5;
+        --gray-light: #e0e0e0;
+        --gray-medium: #9e9e9e;
+        --gray-dark: #424242;
+        --gray: #808080;
+        --white: #ffffff;
+        --black: #000000;
+        --transition: all 0.3s ease;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: url("back.jpg") no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      /* Header Styles */
+      .header {
+        width: 100%;
+        padding: 15px 30px;
+        background-color: var(--gray);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--black);
+        position: fixed;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        font-size: 1.5rem;
+        color: var(--black);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+
+      .logo img {
+        height: 40px;
+        margin-right: 12px;
+        border-radius: 50%;
+        transition: var(--transition);
+      }
+
+      .logo img:hover {
+        transform: rotate(10deg) scale(1.05);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: var(--black);
+        margin-left: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        position: relative;
+        transition: var(--transition);
+        padding: 5px 0;
+      }
+
+      .nav-links a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--black);
+        transition: var(--transition);
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 5px;
+        z-index: 1001;
+      }
+
+      .hamburger span {
+        width: 25px;
+        height: 3px;
+        background-color: var(--black);
+        margin: 3px 0;
+        transition: var(--transition);
+        border-radius: 3px;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: rotate(-45deg) translate(-5px, 6px);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: rotate(45deg) translate(-5px, -6px);
+      }
+
+      /* Overlay for mobile menu */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      /* Main Container - Centered */
+      .main-container {
+        flex-grow: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 100px 20px 50px;
+        position: relative;
+      }
+
+      .main-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 1;
+      }
+
+      /* Form Container - Centered */
+      .form-box {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 800px;
+        background-color: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 40px;
+        animation: fadeInUp 1s ease;
+        margin: 0 auto;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .form-box h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      /* Table Styles */
+      .table-wrapper {
+        overflow-x: auto;
+        margin-bottom: 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: var(--white);
+        min-width: 600px;
+      }
+
+      thead {
+        background-color: var(--gray);
+        color: var(--white);
+      }
+
+      th {
+        padding: 15px 10px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+      }
+
+      td {
+        padding: 12px 10px;
+        text-align: center;
+        border-bottom: 1px solid var(--gray-light);
+        font-size: 0.9rem;
+        color: var(--primary-medium);
+        vertical-align: middle;
+      }
+
+      tbody tr {
+        transition: var(--transition);
+      }
+
+      tbody tr:hover {
+        background-color: rgba(128, 128, 128, 0.05);
+      }
+
+      .faculty-assignment {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .faculty-assignment select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--gray-light);
+        border-radius: 6px;
+        background-color: var(--white);
+        color: var(--primary-dark);
+        font-size: 0.9rem;
+      }
+
+      .faculty-assignment select:focus {
+        outline: none;
+        border-color: var(--gray);
+        box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
+      }
+
+      .additional-faculties {
+        width: 100%;
+        margin-top: 5px;
+      }
+
+      .additional-faculties select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--gray-light);
+        border-radius: 6px;
+        background-color: var(--white);
+        color: var(--primary-dark);
+        font-size: 0.9rem;
+      }
+
+      .additional-faculties select:focus {
+        outline: none;
+        border-color: var(--gray);
+        box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
+      }
+
+      /* Button Group */
+      .button-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 30px;
+      }
+
+      .back-btn, .save-btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .back-btn {
+        background-color: var(--gray);
+        color: var(--white);
+      }
+
+      .back-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .save-btn {
+        background-color: var(--gray);
+        color: var(--white);
+      }
+
+      .save-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .back-btn i, .save-btn i {
+        margin-right: 8px;
+      }
+
+      /* Modal Styles - Improved */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s ease;
+        justify-content: center;
+        align-items: center;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .modal-content {
+        background-color: var(--white);
+        padding: 30px;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease;
+        position: relative;
+        margin: 0 auto;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        color: var(--primary-dark);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--gray-light);
+        font-weight: 700;
+      }
+
+      .modal-content p {
+        line-height: 1.6;
+        color: var(--primary-medium);
+      }
+
+      .close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        color: var(--gray-medium);
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: var(--transition);
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: var(--gray-light);
+      }
+
+      .close:hover {
+        color: var(--white);
+        background-color: var(--gray-dark);
+        transform: rotate(90deg);
+      }
+
+      /* Alert styling */
+      .alert {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: slideIn 0.3s ease;
+        z-index: 3000;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .alert-success {
+        background-color: rgba(76, 175, 80, 0.9);
+        color: var(--white);
+      }
+
+      .alert-error {
+        background-color: rgba(244, 67, 54, 0.9);
+        color: var(--white);
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 768px) {
+        .header {
+          padding: 15px 20px;
+        }
+
+        .logo {
+          font-size: 1.3rem;
+        }
+
+        .logo img {
+          height: 35px;
+        }
+
+        .nav-links {
+          position: fixed;
+          top: 70px;
+          right: -70%;
+          width: 70%;
+          height: calc(100vh - 70px);
+          background-color: var(--gray);
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: center;
+          padding-top: 50px;
+          transition: var(--transition);
+          box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links.active {
+          right: 0;
+        }
+
+        .nav-links a {
+          margin: 15px 0;
+          font-size: 1.2rem;
+          width: 100%;
+          text-align: center;
+          padding: 15px;
+          transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links a::after {
+          display: none;
+        }
+
+        .hamburger {
+          display: flex;
+        }
+
+        .main-container {
+          padding: 80px 15px 30px;
+        }
+
+        .form-box {
+          padding: 30px 20px;
+        }
+
+        .form-box h2 {
+          font-size: 1.5rem;
+        }
+
+        th, td {
+          padding: 10px 5px;
+          font-size: 0.8rem;
+        }
+
+        .faculty-assignment {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .button-group {
+          flex-direction: column;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 25px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .form-box h2 {
+          font-size: 1.3rem;
+        }
+
+        th, td {
+          padding: 8px 3px;
+          font-size: 0.75rem;
+        }
+
+        .faculty-assignment select {
+          padding: 6px 8px;
+          font-size: 0.8rem;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 20px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <img src="icon.png" alt="Logo Icon" />
+        <span>𝑼𝒏𝒊𝒗𝒆𝒓𝒔𝒊𝒕𝒚 𝑴𝒂𝒏𝒂𝒈𝒆𝒎𝒆𝒏𝒕 𝑺𝒚𝒔𝒕𝒆𝒎</span>
+      </div>
+      <nav class="nav-links" id="navLinks">
+        <a href="#" onclick="navigateToHome(); closeMenu()">𝑯𝒐𝒎𝒆</a>
+        <a href="#" onclick="showInfo('about'); closeMenu()">𝑨𝒃𝒐𝒖𝒕</a>
+        <a href="#" onclick="showInfo('contact'); closeMenu()">𝑪𝒐𝒏𝒕𝒂𝒄𝒕</a>
+        <a href="#" onclick="logout(); closeMenu()">𝑳𝒐𝒈𝒐𝒖𝒕</a>
+      </nav>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </header>
+
+    <!-- Overlay for mobile menu -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Container - Centered -->
+    <div class="main-container">
+      <div class="form-box">
+        <h2>𝑨𝒔𝒔𝒊𝒈𝒏 𝑭𝒂𝒄𝒖𝒍𝒕𝒚 𝒕𝒐 𝑺𝒖𝒃𝒋𝒆𝒄𝒕𝒔</h2>
+
+        <!-- Table -->
+        <div class="table-wrapper">
+          <table id="assignTable">
+            <thead>
+              <tr>
+                <th>𝑺𝒖𝒃𝒋𝒆𝒄𝒕</th>
+                <th>𝑭𝒂𝒄𝒖𝒍𝒕𝒚</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- JS will inject rows here -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Button Group -->
+        <div class="button-group">
+          <button class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i>
+            𝑩𝒂𝒄𝒌
+          </button>
+          <button class="save-btn" onclick="saveAssignments()">
+            <i class="fas fa-save"></i>
+            𝑺𝒂𝒗𝒆
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('aboutModal')">&times;</span>
+        <h2>𝑨𝒃𝒐𝒖𝒕 𝑻𝒉𝒊𝒔 𝑾𝒆𝒃𝒔𝒊𝒕𝒆</h2>
+        <p>
+          𝙏𝙞𝙢𝙚𝙏𝙖𝙗𝙡𝙚 𝙈𝙖𝙣𝙖𝙜𝙚𝙢𝙚𝙣𝙩 𝙎𝙮𝙨𝙩𝙚𝙢 𝙨𝙞𝙢𝙥𝙡𝙞𝙛𝙞𝙚𝙨 𝙩𝙝𝙚 𝙥𝙧𝙤𝙘𝙚𝙨𝙨 𝙤𝙛 𝙩𝙞𝙢𝙚𝙩𝙖𝙗𝙡𝙚
+          𝙘𝙧𝙚𝙖𝙩𝙞𝙤𝙣 𝙖𝙣𝙙 𝙚𝙣𝙝𝙖𝙣𝙘𝙨 𝙩𝙝𝙚 𝙤𝙫𝙚𝙧𝙖𝙡𝙡 𝙖𝙘𝙖𝙙𝙚𝙢𝙞𝙘 𝙚𝙭𝙥𝙚𝙧𝙞𝙚𝙣𝙘𝙚 𝙛𝙤𝙧 𝙨𝙩𝙪𝙙𝙚𝙣𝙩𝙨 𝙖𝙣𝙙
+          𝙛𝙖𝙘𝙪𝙡𝙩𝙮. 𝙏𝙝𝙞𝙨 𝙥𝙖𝙜𝙚 𝙨𝙚𝙧𝙫𝙚𝙨 𝙖𝙨 𝙩𝙝𝙚 𝙨𝙩𝙖𝙧𝙩𝙞𝙣𝙜 𝙞𝙣𝙩𝙚𝙧𝙛𝙖𝙘𝙚 𝙬𝙞𝙩𝙝 𝙣𝙖𝙫𝙞𝙜𝙖𝙩𝙞𝙤𝙣
+          𝙖𝙣𝙙 𝙖𝙪𝙩𝙝𝙚𝙣𝙩𝙞𝙘𝙖𝙩𝙞𝙤𝙣 𝙛𝙚𝙖𝙩𝙪𝙧𝙚𝙨.
+        </p>
+      </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('contactModal')">&times;</span>
+        <h2>𝑪𝒐𝒏𝒕𝒂𝒄𝒕 𝑼𝒔</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-user" style="color: var(--gray); font-size: 1.2rem;"></i>
+            <p><strong>𝑵𝒂𝒎𝒆:</strong> SHAIK FAYAZ</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-envelope" style="color: var(--gray); font-size: 1.2rem;"></i>
+            <p><strong>𝑬𝒎𝒂𝒊𝒍:</strong> shaikfayaz73822@gmail.com</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-map-marker-alt" style="color: var(--gray); font-size: 1.2rem;"></i>
+            <p><strong>𝑨𝒅𝒅𝒓𝒆𝒔𝒔:</strong> Dept. of CSE, JNTUH, Hyderabad, Kukatpally</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-phone" style="color: var(--gray); font-size: 1.2rem;"></i>
+            <p><strong>𝑷𝒉𝒐𝒏𝒆:</strong> 7382259565</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mobile menu toggle
+      const hamburger = document.getElementById('hamburger');
+      const navLinks = document.getElementById('navLinks');
+      const overlay = document.getElementById('overlay');
+      
+      hamburger.addEventListener('click', function() {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+
+      // Close mobile menu when clicking on overlay
+      overlay.addEventListener('click', function() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      // Close mobile menu when clicking on a link
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('active');
+          overlay.classList.remove('active');
+        });
+      });
+      
+      function closeMenu() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      }
+
+      // Alert function
+     function showAlert(message, type = 'success') {
+  const alertDiv = document.createElement('div');
+  alertDiv.className = `alert alert-${type}`; // proper template literal
+
+  let icon = '';
+  if (type === 'success') icon = '<i class="fas fa-check-circle"></i>';
+  else if (type === 'error') icon = '<i class="fas fa-exclamation-circle"></i>';
+  else if (type === 'warning') icon = '<i class="fas fa-exclamation-triangle"></i>';
+
+  alertDiv.innerHTML = `${icon} ${message}`; // template literal
+  document.body.appendChild(alertDiv);
+
+  setTimeout(() => {
+    alertDiv.style.opacity = '0';
+    setTimeout(() => {
+      document.body.removeChild(alertDiv);
+    }, 300);
+  }, 5000);
+}
+
+      // Modal handlers
+      function showInfo(type) {
+        const id = type === "about" ? "aboutModal" : "contactModal";
+        document.getElementById(id).style.display = "flex";
+      }
+      
+      function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+      }
+      
+      // Close modal when clicking outside
+      window.onclick = function(event) {
+        if (event.target.classList.contains("modal")) {
+          event.target.style.display = "none";
+        }
+      };
+
+      // Existing faculty‐assignment script below...
+      let facultiesList = [];
+
+      document.addEventListener("DOMContentLoaded", () => {
+        fetchSubjects()
+          .then(fetchFaculties)
+          .then(fetchAssignments)
+          .catch(console.error);
+      });
+
+      function fetchSubjects() {
+        const p = new URLSearchParams(location.search);
+        return fetch(
+          `fetch_subjects.php?semester=${p.get("semester")}&class=${p.get(
+            "class"
+          )}&department=${p.get("department")}&room=${p.get("room")}`
+        )
+          .then((r) => r.json())
+          .then((subjects) => {
+            const tbody = document.querySelector("#assignTable tbody");
+            subjects.forEach((subj) => {
+              const tr = document.createElement("tr");
+              tr.innerHTML = `
+                <td>${subj}</td>
+                <td class="faculty-assignment">
+                  <select data-subject="${subj}">
+                    <option value="">Select Faculty</option>
+                  </select>
+                  <input type="checkbox" onchange="toggleAdditionalFaculty(this)">
+                  <div class="additional-faculties" style="display:none;">
+                    <select><option value="">Select Faculty</option></select>
+                  </div>
+                </td>`;
+              tbody.appendChild(tr);
+            });
+          });
+      }
+
+      function fetchFaculties() {
+        return fetch("get_faculties.php")
+          .then((r) => r.json())
+          .then((faculties) => {
+            facultiesList = faculties;
+            document.querySelectorAll("#assignTable select").forEach((sel) => {
+              sel.innerHTML = '<option value="">Select Faculty</option>';
+              facultiesList.forEach((f) => sel.add(new Option(f, f)));
+            });
+          });
+      }
+
+      function fetchAssignments() {
+        const p = new URLSearchParams(location.search);
+        return fetch(
+          `fetch_assignments.php?semester=${p.get("semester")}&class=${p.get(
+            "class"
+          )}&department=${p.get("department")}&room=${p.get("room")}`
+        )
+          .then((r) => r.json())
+          .then((assignments) => {
+            assignments.forEach((a) => {
+              const [first, second] = a.faculty.split(",");
+              const sel = document.querySelector(
+                `select[data-subject="${a.subject}"]`
+              );
+              if (!sel) return;
+              sel.value = first;
+              moveOptionToTop(sel, first);
+              if (second) {
+                const cb = sel.parentElement.querySelector(
+                  "input[type=checkbox]"
+                );
+                const div = sel.parentElement.querySelector(
+                  ".additional-faculties"
+                );
+                const extra = div.querySelector("select");
+                cb.checked = true;
+                div.style.display = "block";
+                extra.value = second;
+                moveOptionToTop(extra, second);
+              }
+            });
+          });
+      }
+
+      function moveOptionToTop(selectElem, val) {
+        const opts = Array.from(selectElem.options);
+        const idx = opts.findIndex((o) => o.value === val);
+        if (idx > 1) {
+          const opt = opts[idx];
+          selectElem.remove(idx);
+          selectElem.add(opt, selectElem.options[1]);
+        }
+      }
+
+      function toggleAdditionalFaculty(cb) {
+        const div = cb.nextElementSibling.nextElementSibling;
+        if (cb.checked) div.style.display = "block";
+        else {
+          div.style.display = "none";
+          div.querySelector("select").value = "";
+        }
+      }
+
+      function saveAssignments() {
+        const p = new URLSearchParams(location.search);
+        const payload = [];
+        document.querySelectorAll("#assignTable tbody tr").forEach((tr) => {
+          const subj = tr.cells[0].textContent;
+          const sel = tr.querySelector("select[data-subject]");
+          const cb = tr.querySelector("input[type=checkbox]");
+          const extra = tr.querySelector(".additional-faculties select");
+          if (!sel.value) return;
+          let fac = sel.value;
+          if (cb.checked && extra.value) fac += "," + extra.value;
+          payload.push({
+            semester: p.get("semester"),
+            class: p.get("class"),
+            department: p.get("department"),
+            room: p.get("room"),
+            subject: subj,
+            faculty: fac,
+          });
+        });
+        fetch("save_assignments.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+          .then((r) => r.json())
+          .then((res) => {
+            if (res.success) {
+              showAlert("Saved successfully!", "success");
+            } else {
+              showAlert("Failed to save.", "error");
+            }
+          })
+          .catch((error) => {
+            console.error(error);
+            showAlert("An error occurred while saving.", "error");
+          });
+      }
+
+      function goBack() {
+        location.href = `hodCT1.html${location.search}`;
+      }
+      
+      function navigateToHome() {
+        window.location.href = "first.html";
+      }
+      
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          window.location.href = "adlogin.html";
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Student Dashboard</title>
+    <link rel="icon" href="pic.png" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --primary-dark: #1a1a1a;
+        --primary-medium: #333333;
+        --primary-light: #f5f5f5;
+        --gray-light: #e0e0e0;
+        --gray-medium: #9e9e9e;
+        --gray-dark: #424242;
+        --gray: #808080;
+        --white: #ffffff;
+        --black: #000000;
+        --transition: all 0.3s ease;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: url("back.jpg") no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      .app-container {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      /* Header Styles - Matching previous design */
+      .header {
+        width: 100%;
+        padding: 15px 30px;
+        background-color: var(--gray);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--black);
+        position: fixed;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        font-size: 1.5rem;
+        color: var(--black);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+
+      .logo img {
+        height: 40px;
+        margin-right: 12px;
+        border-radius: 50%;
+        transition: var(--transition);
+      }
+
+      .logo img:hover {
+        transform: rotate(10deg) scale(1.05);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: var(--black);
+        margin-left: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        position: relative;
+        transition: var(--transition);
+        padding: 5px 0;
+      }
+
+      .nav-links a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--black);
+        transition: var(--transition);
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 5px;
+        z-index: 1001;
+      }
+
+      .hamburger span {
+        width: 25px;
+        height: 3px;
+        background-color: var(--black);
+        margin: 3px 0;
+        transition: var(--transition);
+        border-radius: 3px;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: rotate(-45deg) translate(-5px, 6px);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: rotate(45deg) translate(-5px, -6px);
+      }
+
+      /* Overlay for mobile menu */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      /* Main Container */
+      .main-container {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 100px 20px 20px;
+        position: relative;
+      }
+
+      .main-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 1;
+      }
+
+      /* User Profile Section */
+      .user-profile {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        background-color: var(--white);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+        animation: fadeInUp 0.8s ease;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .user-avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background-color: var(--gray-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+        overflow: hidden;
+      }
+
+      .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .user-avatar i {
+        font-size: 35px;
+        color: var(--gray);
+      }
+
+      .user-info h3 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--primary-dark);
+      }
+
+      .user-info p {
+        font-size: 0.9rem;
+        color: var(--gray-medium);
+        margin-bottom: 3px;
+      }
+
+      /* Main Content */
+      .main-content {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        overflow-y: auto;
+      }
+
+      /* Section Title */
+      .section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+      }
+
+      .section-title i {
+        margin-right: 10px;
+        color: var(--gray);
+      }
+
+      /* Function Cards Grid */
+      .function-cards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .function-card {
+        background-color: var(--white);
+        border-radius: 12px;
+        padding: 25px 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        transition: var(--transition);
+        cursor: pointer;
+        min-height: 140px;
+        animation: fadeInUp 0.8s ease backwards;
+      }
+
+      .function-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+
+      .function-card:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .function-card:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      .function-card:nth-child(4) {
+        animation-delay: 0.4s;
+      }
+
+      .function-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .function-card i {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: var(--gray);
+      }
+
+      .function-card span {
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--primary-dark);
+      }
+
+      /* Quick Actions */
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .quick-action {
+        background-color: var(--white);
+        border-radius: 12px;
+        padding: 20px 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        transition: var(--transition);
+        cursor: pointer;
+        animation: fadeInUp 0.8s ease backwards;
+      }
+
+      .quick-action:nth-child(1) {
+        animation-delay: 0.5s;
+      }
+
+      .quick-action:nth-child(2) {
+        animation-delay: 0.6s;
+      }
+
+      .quick-action:nth-child(3) {
+        animation-delay: 0.7s;
+      }
+
+      .quick-action:nth-child(4) {
+        animation-delay: 0.8s;
+      }
+
+      .quick-action:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .quick-action i {
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+        color: var(--gray);
+      }
+
+      .quick-action span {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--primary-dark);
+      }
+
+      /* Info Cards */
+      .info-cards {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .info-card {
+        background-color: var(--white);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        animation: fadeInUp 0.8s ease backwards;
+        animation-delay: 0.9s;
+      }
+
+      .info-card-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: var(--gray-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+      }
+
+      .info-card-icon i {
+        font-size: 1.5rem;
+        color: var(--gray);
+      }
+
+      .info-card-content h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--primary-dark);
+      }
+
+      .info-card-content p {
+        font-size: 0.9rem;
+        color: var(--gray-medium);
+      }
+
+      /* Side Menu */
+      .side-menu {
+        position: fixed;
+        top: 0;
+        left: -300px;
+        width: 280px;
+        height: 100%;
+        background-color: var(--white);
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        transition: var(--transition);
+        overflow-y: auto;
+      }
+
+      .side-menu.active {
+        left: 0;
+      }
+
+      .side-menu-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--gray-light);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .side-menu-logo {
+        display: flex;
+        align-items: center;
+      }
+
+      .side-menu-logo img {
+        width: 30px;
+        height: 30px;
+        margin-right: 10px;
+        border-radius: 50%;
+      }
+
+      .side-menu-logo span {
+        font-weight: 600;
+        color: var(--primary-dark);
+      }
+
+      .close-menu {
+        background: none;
+        border: none;
+        font-size: 20px;
+        color: var(--gray-medium);
+        cursor: pointer;
+      }
+
+      .side-menu-content {
+        padding: 20px 0;
+      }
+
+      .menu-section {
+        margin-bottom: 20px;
+      }
+
+      .menu-section-title {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--gray-medium);
+        text-transform: uppercase;
+        padding: 0 20px;
+        margin-bottom: 10px;
+      }
+
+      .menu-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        color: var(--primary-dark);
+        text-decoration: none;
+        transition: var(--transition);
+      }
+
+      .menu-item:hover {
+        background-color: var(--gray-light);
+      }
+
+      .menu-item i {
+        margin-right: 15px;
+        color: var(--gray);
+      }
+
+      .menu-item.active {
+        background-color: rgba(128, 128, 128, 0.1);
+        color: var(--gray);
+      }
+
+      .menu-item.active i {
+        color: var(--gray);
+      }
+
+      /* Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .modal-content {
+        background-color: var(--white);
+        margin: 10% auto;
+        padding: 30px;
+        border-radius: 10px;
+        width: 80%;
+        max-width: 500px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease;
+        position: relative;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        color: var(--primary-dark);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--gray-light);
+        font-family: 'Inter', sans-serif;
+      }
+
+      .modal-content p {
+        color: var(--gray-dark);
+        line-height: 1.6;
+        margin-bottom: 15px;
+        font-family: 'Inter', sans-serif;
+      }
+
+      .modal-content strong {
+        color: var(--primary-medium);
+      }
+
+      .close-btn {
+        color: var(--gray-dark);
+        background: none;
+        border: none;
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: var(--transition);
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+      }
+
+      .close-btn:hover {
+        color: var(--primary-dark);
+        background-color: var(--gray-light);
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 992px) {
+        .function-cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .quick-actions {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .header {
+          padding: 15px 20px;
+        }
+
+        .logo {
+          font-size: 1.3rem;
+        }
+
+        .logo img {
+          height: 35px;
+        }
+
+        .nav-links {
+          position: fixed;
+          top: 70px;
+          right: -70%;
+          width: 70%;
+          height: calc(100vh - 70px);
+          background-color: var(--gray);
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: center;
+          padding-top: 50px;
+          transition: var(--transition);
+          box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links.active {
+          right: 0;
+        }
+
+        .nav-links a {
+          margin: 15px 0;
+          font-size: 1.2rem;
+          width: 100%;
+          text-align: center;
+          padding: 15px;
+          transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links a::after {
+          display: none;
+        }
+
+        .hamburger {
+          display: flex;
+        }
+
+        .main-container {
+          padding: 80px 15px 20px;
+        }
+
+        .user-profile {
+          padding: 15px;
+        }
+
+        .user-avatar {
+          width: 60px;
+          height: 60px;
+        }
+
+        .user-avatar i {
+          font-size: 30px;
+        }
+
+        .user-info h3 {
+          font-size: 1.1rem;
+        }
+
+        .function-cards {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+
+        .function-card {
+          padding: 20px 10px;
+          min-height: 120px;
+        }
+
+        .function-card i {
+          font-size: 2rem;
+        }
+
+        .quick-actions {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+
+        .quick-action {
+          padding: 15px 10px;
+        }
+
+        .quick-action i {
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .function-cards {
+          grid-template-columns: 1fr;
+        }
+
+        .quick-actions {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .header-title {
+          font-size: 1rem;
+        }
+
+        .user-avatar {
+          width: 50px;
+          height: 50px;
+        }
+
+        .user-avatar i {
+          font-size: 25px;
+        }
+
+        .user-info h3 {
+          font-size: 1rem;
+        }
+
+        .user-info p {
+          font-size: 0.8rem;
+        }
+
+        .function-card {
+          min-height: 100px;
+        }
+
+        .function-card i {
+          font-size: 1.8rem;
+        }
+
+        .function-card span {
+          font-size: 0.9rem;
+        }
+
+        .quick-action i {
+          font-size: 1.3rem;
+        }
+
+        .quick-action span {
+          font-size: 0.7rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Header - Matching previous design -->
+      <header class="header">
+        <div class="logo">
+          <img src="icon.png" alt="Logo Icon" />
+          <span>𝑼𝒏𝒊𝒗𝒆𝒓𝒔𝒊𝒕𝒚 𝑴𝒂𝒏𝒂𝒈𝒆𝒎𝒆𝒏𝒕 𝑺𝒚𝒔𝒕𝒆𝒎</span>
+        </div>
+        <nav class="nav-links" id="navLinks">
+          <a href="#" onclick="navigateToHome(); closeMenu()">𝑯𝒐𝒎𝒆</a>
+          <a href="#" onclick="showInfo('about'); closeMenu()">𝑨𝒃𝒐𝒖𝒕</a>
+          <a href="#" onclick="showInfo('contact'); closeMenu()">𝑪𝒐𝒏𝒕𝒂𝒄𝒕</a>
+          <a href="#" onclick="logout(); closeMenu()">𝑳𝒐𝒈𝒐𝒖𝒕</a>
+        </nav>
+        <div class="hamburger" id="hamburger">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </header>
+
+      <!-- Main Container -->
+      <div class="main-container">
+        <!-- User Profile Section -->
+        <div class="user-profile">
+          <div class="user-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="user-info">
+            <h3 id="studentName">Student Name</h3>
+            <p id="studentRoll">Roll Number</p>
+            <p id="studentDept">Department</p>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+          <!-- Function Cards -->
+          <h2 class="section-title">
+            <i class="fas fa-th-large"></i>
+            Functions
+          </h2>
+          <div class="function-cards">
+            <div class="function-card" onclick="redirectToTimetable()">
+              <i class="fas fa-calendar-alt"></i>
+              <span>Timetable</span>
+            </div>
+            <div class="function-card" onclick="redirectToAttendance()">
+              <i class="fas fa-user-check"></i>
+              <span>Attendance</span>
+            </div>
+            <div class="function-card" onclick="redirectToGrades()">
+              <i class="fas fa-chart-line"></i>
+              <span>Grades</span>
+            </div>
+            <div class="function-card" onclick="redirectToAssignments()">
+              <i class="fas fa-tasks"></i>
+              <span>Assignments</span>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <h2 class="section-title">
+            <i class="fas fa-bolt"></i>
+            Quick Actions
+          </h2>
+          <div class="quick-actions">
+            <div class="quick-action" onclick="showNotifications()">
+              <i class="fas fa-bell"></i>
+              <span>Notifications</span>
+            </div>
+            <div class="quick-action" onclick="showCalendar()">
+              <i class="fas fa-calendar"></i>
+              <span>Calendar</span>
+            </div>
+            <div class="quick-action" onclick="showLibrary()">
+              <i class="fas fa-book"></i>
+              <span>Library</span>
+            </div>
+            <div class="quick-action" onclick="showSupport()">
+              <i class="fas fa-headset"></i>
+              <span>Support</span>
+            </div>
+          </div>
+
+          <!-- Info Cards -->
+          <h2 class="section-title">
+            <i class="fas fa-info-circle"></i>
+            Information
+          </h2>
+          <div class="info-cards">
+            <div class="info-card">
+              <div class="info-card-icon">
+                <i class="fas fa-clock"></i>
+              </div>
+              <div class="info-card-content">
+                <h4>Next Class</h4>
+                <p id="nextClass">Mathematics - Room 201</p>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-card-icon">
+                <i class="fas fa-exclamation-circle"></i>
+              </div>
+              <div class="info-card-content">
+                <h4>Upcoming Deadline</h4>
+                <p id="upcomingDeadline">Physics Assignment - Due Tomorrow</p>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <!-- Side Menu -->
+      <div class="side-menu" id="sideMenu">
+        <div class="side-menu-header">
+          <div class="side-menu-logo">
+            <img src="icon.png" alt="Logo" />
+            <span>University System</span>
+          </div>
+          <button class="close-menu" id="closeMenu">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="side-menu-content">
+          <div class="menu-section">
+            <div class="menu-section-title">Main</div>
+            <a href="#" class="menu-item active">
+              <i class="fas fa-home"></i>
+              <span>Dashboard</span>
+            </a>
+            <a href="#" class="menu-item">
+              <i class="fas fa-calendar-alt"></i>
+              <span>Timetable</span>
+            </a>
+            <a href="#" class="menu-item">
+              <i class="fas fa-user-check"></i>
+              <span>Attendance</span>
+            </a>
+            <a href="#" class="menu-item">
+              <i class="fas fa-chart-line"></i>
+              <span>Grades</span>
+            </a>
+            <a href="#" class="menu-item">
+              <i class="fas fa-tasks"></i>
+              <span>Assignments</span>
+            </a>
+          </div>
+          <div class="menu-section">
+            <div class="menu-section-title">Other</div>
+            <a href="#" class="menu-item" onclick="showInfo('about'); closeSideMenu()">
+              <i class="fas fa-info-circle"></i>
+              <span>About</span>
+            </a>
+            <a href="#" class="menu-item" onclick="showInfo('contact'); closeSideMenu()">
+              <i class="fas fa-envelope"></i>
+              <span>Contact</span>
+            </a>
+            <a href="#" class="menu-item" onclick="logout(); closeSideMenu()">
+              <i class="fas fa-sign-out-alt"></i>
+              <span>Logout</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overlay -->
+      <div class="overlay" id="overlay"></div>
+
+      <!-- About/Contact Modal -->
+      <div class="modal" id="infoModal">
+        <div class="modal-content">
+          <span class="close-btn" onclick="closeInfoModal()">&times;</span>
+          <h2 id="infoTitle"></h2>
+          <div id="infoBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Grab URL params
+      const params = new URLSearchParams(window.location.search);
+      const name = params.get("name") || "";
+      const roll = params.get("rollnumber") || "";
+      const department = params.get("department") || "";
+
+      // Show user info
+      if (name) {
+        document.getElementById("studentName").textContent = decodeURIComponent(name);
+      }
+      
+      if (roll) {
+        document.getElementById("studentRoll").textContent = "Roll: " + decodeURIComponent(roll);
+      }
+      
+      if (department) {
+        document.getElementById("studentDept").textContent = decodeURIComponent(department);
+      }
+
+      // Mobile menu toggle
+      const hamburger = document.getElementById('hamburger');
+      const navLinks = document.getElementById('navLinks');
+      const overlay = document.getElementById('overlay');
+      
+      hamburger.addEventListener('click', function() {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+
+      // Close mobile menu when clicking on overlay
+      overlay.addEventListener('click', function() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      // Close mobile menu when clicking on a link
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('active');
+          overlay.classList.remove('active');
+        });
+      });
+      
+      function closeMenu() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      }
+
+      // Side menu functionality
+      const menuBtn = document.getElementById('hamburger');
+      const sideMenu = document.getElementById('sideMenu');
+      const closeMenuBtn = document.getElementById('closeMenu');
+
+      closeMenuBtn.addEventListener('click', closeSideMenu);
+
+      function closeSideMenu() {
+        sideMenu.classList.remove('active');
+        overlay.classList.remove('active');
+      }
+
+      // Navigation functions
+      function navigateToHome() {
+        window.location.href = "index.html";
+      }
+      
+      function redirectToTimetable() {
+        window.location.href = `stulog.html?name=${encodeURIComponent(
+          name
+        )}&rollnumber=${encodeURIComponent(
+          roll
+        )}&department=${encodeURIComponent(department)}`;
+      }
+      
+      function redirectToAttendance() {
+        window.location.href = `stuatt.html?name=${encodeURIComponent(
+          name
+        )}&rollnumber=${encodeURIComponent(
+          roll
+        )}&department=${encodeURIComponent(department)}`;
+      }
+
+      function redirectToGrades() {
+        // Placeholder for grades page
+        alert("Grades page will be implemented soon");
+      }
+
+      function redirectToAssignments() {
+        // Placeholder for assignments page
+        alert("Assignments page will be implemented soon");
+      }
+
+      function showNotifications() {
+        // Placeholder for notifications
+        alert("You have new notifications");
+      }
+
+      function showCalendar() {
+        // Placeholder for calendar
+        alert("Calendar feature will be implemented soon");
+      }
+
+      function showLibrary() {
+        // Placeholder for library
+        alert("Library feature will be implemented soon");
+      }
+
+      function showSupport() {
+        // Placeholder for support
+        alert("Support feature will be implemented soon");
+      }
+
+      // Info modal
+      function showInfo(type) {
+        const modal = document.getElementById("infoModal");
+        const title = document.getElementById("infoTitle");
+        const body = document.getElementById("infoBody");
+        
+        if (type === "about") {
+          title.textContent = "𝑨𝒃𝒐𝒖𝒕";
+          body.innerHTML = `
+            <p>
+              𝙏𝙞𝙢𝙚𝙏𝙖𝙗𝙡𝙚 𝙈𝙖𝙣𝙖𝙜𝙚𝙢𝙚𝙣𝙩 𝙎𝙮𝙨𝙩𝙚𝙢 𝙨𝙞𝙢𝙥𝙡𝙞𝙛𝙞𝙚𝙨 𝙩𝙝𝙚 𝙥𝙧𝙤𝙘𝙚𝙨𝙨 𝙤𝙛 𝙩𝙞𝙢𝙚𝙩𝙖𝒃𝒍𝙚 𝙘𝙧𝙚𝙖𝙩𝙞𝙤𝙣 𝙖𝙣𝙙 𝙚𝙣𝙝𝙖𝙣𝙘𝙚𝙨 𝙩𝙝𝙚 𝙤𝙫𝙚𝙧𝙖𝙡𝙡 𝙖𝙘𝙖𝙙𝙚𝙢𝙞𝙘 𝙚𝙭𝙥𝙚𝙧𝙞𝙚𝙣𝙘𝙚 𝙛𝙤𝙧 𝙨𝙩𝙪𝙙𝙚𝙣𝙩𝙨 𝙖𝙣𝙙 𝙛𝙖𝙘𝙪𝙡𝙩𝙮.
+            </p>`;
+        } else {
+          title.textContent = "𝑪𝒐𝒏𝒕𝒂𝒄𝒕 𝑼𝒔";
+          body.innerHTML = `
+            <p>
+              <strong>𝑬𝒎𝒂𝒊𝒍:</strong> 𝒔𝒉𝒂𝒊𝒌𝒇𝒂𝒚𝒂𝒛73822@𝒈𝒎𝒂𝒊𝒍.𝒄𝒐𝒎<br>
+              <strong>𝑷𝒉𝒐𝒏𝒆:</strong> 7382259565<br>
+              <strong>𝑨𝒅𝒅𝒓𝒆𝒔𝒔:</strong> 𝑲𝒖𝒌𝒂𝒕𝒑𝒂𝒍𝒍𝒚, 𝑯𝒚𝒅𝒆𝒓𝒂𝒃𝒂𝒅, 𝑰𝒏𝒅𝒊𝒂<br>
+              <strong>𝑭𝒐𝒍𝒍𝒐𝒘 𝒖𝒔:</strong> 𝑭𝒂𝒄𝒆𝒃𝒐𝒐𝒌 | 𝑻𝒘𝒊𝒕𝒕𝒆𝒓 | 𝑰𝒏𝒔𝒕𝒂𝒈𝒓𝒂𝒎
+            </p>`;
+        }
+        modal.style.display = "block";
+      }
+      
+      function closeInfoModal() {
+        document.getElementById("infoModal").style.display = "none";
+      }
+      
+      window.onclick = function (event) {
+        const modal = document.getElementById("infoModal");
+        if (event.target === modal) {
+          modal.style.display = "none";
+        }
+      };
+      
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          window.location.href = "stulogin.html";
+        }
+      }
+
+      // Update dynamic information
+      function updateDynamicInfo() {
+        // This would typically come from a database or API
+        const nextClass = "Mathematics - Room 201";
+        const upcomingDeadline = "Physics Assignment - Due Tomorrow";
+        
+        document.getElementById("nextClass").textContent = nextClass;
+        document.getElementById("upcomingDeadline").textContent = upcomingDeadline;
+      }
+
+      // Initialize dynamic info
+      updateDynamicInfo();
+    </script>
+  </body>
+</html>

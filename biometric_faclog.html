@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Timetable Selection</title>
+    <link rel="icon" href="pic.png" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --primary-dark: #1a1a1a;
+        --primary-medium: #333333;
+        --primary-light: #f5f5f5;
+        --gray-light: #e0e0e0;
+        --gray-medium: #9e9e9e;
+        --gray-dark: #424242;
+        --gray: #808080;
+        --white: #ffffff;
+        --black: #000000;
+        --transition: all 0.3s ease;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: url("back.jpg") no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      /* Header Styles - Matching previous design */
+      .header {
+        width: 100%;
+        padding: 15px 30px;
+        background-color: var(--gray);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--black);
+        position: fixed;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        font-size: 1.5rem;
+        color: var(--black);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+
+      .logo img {
+        height: 40px;
+        margin-right: 12px;
+        border-radius: 50%;
+        transition: var(--transition);
+      }
+
+      .logo img:hover {
+        transform: rotate(10deg) scale(1.05);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: var(--black);
+        margin-left: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        position: relative;
+        transition: var(--transition);
+        padding: 5px 0;
+      }
+
+      .nav-links a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--black);
+        transition: var(--transition);
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 5px;
+        z-index: 1001;
+      }
+
+      .hamburger span {
+        width: 25px;
+        height: 3px;
+        background-color: var(--black);
+        margin: 3px 0;
+        transition: var(--transition);
+        border-radius: 3px;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: rotate(-45deg) translate(-5px, 6px);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: rotate(45deg) translate(-5px, -6px);
+      }
+
+      /* Overlay for mobile menu */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      /* Main Container - Centered */
+      .main-container {
+        flex-grow: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 100px 20px 50px;
+        position: relative;
+      }
+
+      .main-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 1;
+      }
+
+      /* Form Container */
+      .form-box {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 500px;
+        background-color: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 40px;
+        animation: fadeInUp 1s ease;
+        margin: 0 auto;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .form-box h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      /* Form Styling */
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--primary-dark);
+        font-size: 1rem;
+      }
+
+      .form-group select,
+      .form-group input[type="date"] {
+        width: 100%;
+        padding: 12px 15px;
+        font-size: 1rem;
+        border: 1px solid var(--gray-light);
+        border-radius: 8px;
+        background-color: var(--white);
+        color: var(--primary-dark);
+        transition: var(--transition);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      .form-group select:focus,
+      .form-group input[type="date"]:focus {
+        outline: none;
+        border-color: var(--gray);
+        box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
+      }
+
+      /* Button Group */
+      .button-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 30px;
+      }
+
+      .cancel-btn, .next-btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .cancel-btn {
+        background-color: var(--gray);
+        color: var(--white);
+      }
+
+      .cancel-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .next-btn {
+        background-color: var(--gray);
+        color: var(--white);
+      }
+
+      .next-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-icon {
+        width: 18px;
+        height: 18px;
+        margin-left: 8px;
+      }
+
+      /* Modal Styles - Improved */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s ease;
+        justify-content: center;
+        align-items: center;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .modal-content {
+        background-color: var(--white);
+        padding: 30px;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease;
+        position: relative;
+        margin: 0 auto;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        color: var(--primary-dark);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--gray-light);
+        font-weight: 700;
+      }
+
+      .modal-content p {
+        color: var(--gray-dark);
+        line-height: 1.6;
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .modal-content strong {
+        color: var(--primary-medium);
+        font-weight: 600;
+      }
+
+      .close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        color: var(--gray-medium);
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: var(--transition);
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: var(--gray-light);
+      }
+
+      .close:hover {
+        color: var(--white);
+        background-color: var(--gray-dark);
+        transform: rotate(90deg);
+      }
+
+      /* Contact info styling */
+      .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .contact-item i {
+        color: var(--gray);
+        font-size: 1.2rem;
+        width: 24px;
+        text-align: center;
+      }
+
+      /* Alert styling */
+      .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: slideDown 0.3s ease;
+      }
+
+      @keyframes slideDown {
+        from {
+          transform: translateY(-20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .alert-success {
+        background-color: rgba(76, 175, 80, 0.1);
+        color: #4caf50;
+        border-left: 4px solid #4caf50;
+      }
+
+      .alert-error {
+        background-color: rgba(244, 67, 54, 0.1);
+        color: #f44336;
+        border-left: 4px solid #f44336;
+      }
+
+      .alert-warning {
+        background-color: rgba(255, 152, 0, 0.1);
+        color: #ff9800;
+        border-left: 4px solid #ff9800;
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 768px) {
+        .header {
+          padding: 15px 20px;
+        }
+
+        .logo {
+          font-size: 1.3rem;
+        }
+
+        .logo img {
+          height: 35px;
+        }
+
+        .nav-links {
+          position: fixed;
+          top: 70px;
+          right: -70%;
+          width: 70%;
+          height: calc(100vh - 70px);
+          background-color: var(--gray);
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: center;
+          padding-top: 50px;
+          transition: var(--transition);
+          box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links.active {
+          right: 0;
+        }
+
+        .nav-links a {
+          margin: 15px 0;
+          font-size: 1.2rem;
+          width: 100%;
+          text-align: center;
+          padding: 15px;
+          transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links a::after {
+          display: none;
+        }
+
+        .hamburger {
+          display: flex;
+        }
+
+        .main-container {
+          padding: 80px 15px 30px;
+        }
+
+        .form-box {
+          padding: 30px 20px;
+        }
+
+        .form-box h2 {
+          font-size: 1.5rem;
+        }
+
+        .button-group {
+          flex-direction: column;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 25px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .form-box h2 {
+          font-size: 1.3rem;
+        }
+
+        .form-group label {
+          font-size: 0.9rem;
+        }
+
+        .form-group select,
+        .form-group input[type="date"] {
+          padding: 10px 12px;
+          font-size: 0.9rem;
+        }
+
+        .cancel-btn, .next-btn {
+          padding: 10px 15px;
+          font-size: 0.9rem;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 20px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.4rem;
+        }
+
+        .modal-content p {
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+    
+  <body>
+    <!-- Header - Matching previous design -->
+    <header class="header">
+      <div class="logo">
+        <img src="icon.png" alt="Logo Icon" />
+        <span>𝑼𝒏𝒊𝒗𝒆𝒓𝒔𝒊𝒕𝒚 𝑴𝒂𝒏𝒂𝒈𝒆𝒎𝒆𝒏𝒕 𝑺𝒚𝒔𝒕𝒆𝒎</span>
+      </div>
+      <nav class="nav-links" id="navLinks">
+        <a href="#" onclick="navigateToHome(); closeMenu()">𝑯𝒐𝒎𝒆</a>
+        <a href="#" onclick="showInfo('about'); closeMenu()">𝑨𝒃𝒐𝒖𝒕</a>
+        <a href="#" onclick="showInfo('contact'); closeMenu()">𝑪𝒐𝒏𝒕𝒂𝒄𝒕</a>
+        <a href="#" onclick="logout(); closeMenu()">𝑳𝒐𝒈𝒐𝒖𝒕</a>
+      </nav>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </header>
+
+    <!-- Overlay for mobile menu -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Container - Centered -->
+    <div class="main-container">
+      <div class="form-box">
+        <h2>𝑺𝒆𝒍𝒆𝒄𝒕 𝑫𝒆𝒕𝒂𝒊𝒍 𝒇𝒐𝒓 𝑨𝒕𝒕𝒆𝒏𝒅𝒆𝒏𝒄𝒆</h2>
+        
+        <!-- Alert container -->
+        <div id="alertContainer"></div>
+        
+        <form id="timetableForm">
+          <div class="form-group">
+            <label for="class">𝑪𝒍𝒂𝒔𝒔</label>
+            <select id="class" required onchange="updateSemesterOptions()">
+              <option value="">𝑺𝒆𝒍𝒆𝒄𝒕 𝒄𝒍𝒂𝒔𝒔</option>
+              <option value="Regular">Regular</option>
+              <option value="IDP">IDP</option>
+              <option value="IDDMP">IDDMP</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="semester">𝑺𝒆𝒎𝒆𝒔𝒕𝒆𝒓</label>
+            <select id="semester" required>
+              <option value="">𝑺𝒆𝒍𝒆𝒄𝒕 𝒔𝒆𝒎𝒆𝒔𝒕𝒆𝒓</option>
+              <!-- Options will be populated based on class selection -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="datePicker">𝑺𝒆𝒍𝒆𝒄𝒕 𝑫𝒂𝒕𝒆</label>
+            <input type="date" id="datePicker" required />
+          </div>
+
+          <div class="button-group">
+            <button type="button" class="cancel-btn" onclick="navigateToLogin()">
+              𝑪𝒂𝒏𝒄𝒆𝒍 <img src="cancel.png" alt="Cancel Icon" class="btn-icon" />
+            </button>
+            <button type="submit" class="next-btn">
+              𝑵𝒆𝒙𝒕 <img src="signin.png" alt="Next Icon" class="btn-icon" />
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('aboutModal')">&times;</span>
+        <h2>About This Website</h2>
+        <p>
+          Welcome to the University Management System (UMS), your centralized portal for managing timetables, attendance, and faculty information.
+        </p>
+        <p>
+          This system allows faculty to select their class, semester, and date to mark attendance for students. The interface is designed to be intuitive and efficient.
+        </p>
+      </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('contactModal')">&times;</span>
+        <h2>Contact Us</h2>
+        <div class="contact-info">
+          <div class="contact-item">
+            <i class="fas fa-user"></i>
+            <p><strong>Name:</strong> SHAIK FAYAZ</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-envelope"></i>
+            <p><strong>Email:</strong> sahaikfayaz73822@gmail.com</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <p><strong>Address:</strong> Dept. of CSE, JNTUH, Hyderabad, Kukatpally</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-phone"></i>
+            <p><strong>Phone:</strong> 7382259565</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mobile menu toggle
+      const hamburger = document.getElementById('hamburger');
+      const navLinks = document.getElementById('navLinks');
+      const overlay = document.getElementById('overlay');
+      
+      hamburger.addEventListener('click', function() {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+
+      // Close mobile menu when clicking on overlay
+      overlay.addEventListener('click', function() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      // Close mobile menu when clicking on a link
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('active');
+          overlay.classList.remove('active');
+        });
+      });
+      
+      function closeMenu() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      }
+
+      // Alert function
+      function showAlert(message, type) {
+  const alertContainer = document.getElementById('alertContainer');
+  const alert = document.createElement('div');
+  alert.className = `alert alert-${type}`;
+  
+  let icon = '';
+  if (type === 'success') icon = '<i class="fas fa-check-circle"></i>';
+  else if (type === 'error') icon = '<i class="fas fa-exclamation-circle"></i>';
+  else if (type === 'warning') icon = '<i class="fas fa-exclamation-triangle"></i>';
+  
+  alert.innerHTML = `${icon} ${message}`;
+  alertContainer.appendChild(alert);
+  
+  // Auto remove alert after 5 seconds
+  setTimeout(() => {
+    alert.style.opacity = '0';
+    setTimeout(() => {
+      if (alertContainer.contains(alert)) {
+        alertContainer.removeChild(alert);
+      }
+    }, 300);
+  }, 5000);
+}
+
+      // Modal control functions
+      function navigateToHome() {
+        window.location.href = "first.html";
+      }
+      
+      function navigateToLogin() {
+        window.location.href = "faclogin.html";
+      }
+      
+      function showInfo(type) {
+        const id = type === "about" ? "aboutModal" : "contactModal";
+        document.getElementById(id).style.display = "flex";
+      }
+      
+      function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+      }
+      
+      // Close modal when clicking outside
+      window.onclick = function(event) {
+        if (event.target.classList.contains("modal")) {
+          event.target.style.display = "none";
+        }
+      };
+      // Update semester options based on class selection
+ // ✅ Place this ABOVE document.addEventListener("DOMContentLoaded", ...)
+function updateSemesterOptions() {
+  const classSelect = document.getElementById("class");
+  const semesterSelect = document.getElementById("semester");
+
+  // Reset semester dropdown
+  semesterSelect.innerHTML = '<option value="">Select semester</option>';
+
+  if (classSelect.value === "IDP") {
+    for (let year = 1; year <= 5; year++) {
+      for (let sem = 1; sem <= 2; sem++) {
+        const option = document.createElement("option");
+        option.value = `${year}-${sem}`;
+        option.textContent = `${year}-${sem}`;
+        semesterSelect.appendChild(option);
+      }
+    }
+  } else if (classSelect.value === "Regular" || classSelect.value === "IDDMP") {
+    for (let year = 1; year <= 4; year++) {
+      for (let sem = 1; sem <= 2; sem++) {
+        const option = document.createElement("option");
+        option.value = `${year}-${sem}`;
+        option.textContent = `${year}-${sem}`;
+        semesterSelect.appendChild(option);
+      }
+    }
+  }
+}
+
+      // Form submission
+      document.addEventListener("DOMContentLoaded", function () {
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('datePicker').setAttribute('min', today);
+        document.getElementById('datePicker').value = today;
+        
+        function getQueryParam(param) {
+          const params = new URLSearchParams(window.location.search);
+          return params.get(param);
+        }
+        
+        const facultyName = getQueryParam("name");
+        
+        document.getElementById("timetableForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const semester = document.getElementById("semester").value;
+          const classValue = document.getElementById("class").value;
+          const date = document.getElementById("datePicker").value;
+          
+          if (!semester || !classValue || !date) {
+            showAlert("Please fill out all fields.", "warning");
+            return;
+          }
+          
+         fetch(
+  `get_sub.php?name=${encodeURIComponent(facultyName)}&semester=${semester}&class=${classValue}`
+)
+
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.subject) {
+                localStorage.setItem("semester", semester);
+                localStorage.setItem("class", classValue);
+                localStorage.setItem("subject", data.subject);
+                localStorage.setItem("date", date);
+                openCamera();
+                  } else {
+                showAlert("No subject found for the selected details.", "error");
+              }
+            })
+            .catch((err) => {
+              console.error("Error fetching subject:", err);
+              showAlert("Error fetching subject data. Please try again.", "error");
+            });
+        });
+      });
+      
+      // Logout function
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          window.location.href = "faclogin.html";
+        }
+      }
+    </script>
+      <script>
+/* ------------------------------
+   CAMERA LOGIC
+------------------------------ */
+let stream;
+let currentFacingMode = "environment"; // default: back camera
+
+function openCamera() {
+    document.getElementById("cameraPopup").style.display = "flex";
+    startCamera();
+}
+
+function startCamera() {
+    const video = document.getElementById("cameraStream");
+
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+    }
+
+    navigator.mediaDevices.getUserMedia({
+        video: { facingMode: currentFacingMode }
+    })
+    .then(s => {
+        stream = s;
+        video.srcObject = s;
+    })
+    .catch(err => {
+        alert("Camera error: " + err);
+    });
+}
+
+function flipCamera() {
+    currentFacingMode = currentFacingMode === "user" ? "environment" : "user";
+    startCamera();
+}
+
+function closeCamera() {
+    document.getElementById("cameraPopup").style.display = "none";
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+    }
+}
+
+function takeSnapshot() {
+    const video = document.getElementById("cameraStream");
+    const canvas = document.getElementById("snapshotCanvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const imageData = canvas.toDataURL("image/jpeg");
+
+    closeCamera();
+    sendAttendancePhoto(imageData);
+}
+
+/* ------------------------------
+   API REQUEST TO replit via php
+------------------------------ */
+function sendAttendancePhoto(imageData) {
+
+    const semester = localStorage.getItem("semester");
+    const classValue = localStorage.getItem("class");
+    const subject = localStorage.getItem("subject");
+    const date = localStorage.getItem("date");
+    const facultyName = new URLSearchParams(window.location.search).get("name");
+
+    fetch("recognize_face.php", {
+ 
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            photo: imageData,
+            subject: subject,
+            faculty: facultyName,
+            semester: semester,
+            class: classValue
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.faces && data.faces.length > 0) {
+            let present = data.faces
+                .filter(f => f.student_id !== null)
+                .map(f => f.student_id);
+
+            if (present.length > 0) {
+                alert("Attendance marked for IDs: " + present.join(", "));
+            } else {
+                alert("No students recognized.");
+            }
+        } else {
+            alert("No faces detected.");
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Error sending photo.");
+    });
+}
+
+/* ------------------------------
+   CORDOVA CAMERA SUPPORT
+------------------------------ */
+document.addEventListener("deviceready", function () {
+    var permissions = cordova.plugins.permissions;
+
+    permissions.hasPermission(permissions.CAMERA, function (status) {
+        if (!status.hasPermission) {
+            permissions.requestPermission(permissions.CAMERA, function (st) {
+                if (!st.hasPermission) {
+                    alert("Camera permission is required!");
+                }
+            });
+        }
+    });
+}, false);
+
+function openCameraCordova() {
+    navigator.camera.getPicture(onSuccess, onFail, {
+        quality: 50,
+        destinationType: Camera.DestinationType.DATA_URL,
+        sourceType: Camera.PictureSourceType.CAMERA,
+        encodingType: Camera.EncodingType.JPEG,
+        correctOrientation: true
+    });
+
+    function onSuccess(imageData) {
+        sendAttendancePhoto("data:image/jpeg;base64," + imageData);
+    }
+
+    function onFail(msg) {
+        alert("Camera failed: " + msg);
+    }
+}
+</script>
+      <div id="cameraPopup"
+  style="display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+         background:#000000d0; z-index:5000; justify-content:center;
+         align-items:center; flex-direction:column;">
+
+  <video id="cameraStream" autoplay playsinline
+      style="width:90%; max-width:400px; border:2px solid white;
+             border-radius:12px; box-shadow:0 0 20px rgba(255,255,255,0.4);">
+  </video>
+
+  <canvas id="snapshotCanvas" style="display:none;"></canvas>
+
+  <div style="margin-top:15px; display:flex; gap:12px;">
+    <button onclick="takeSnapshot()"
+        style="padding:10px 18px; border:none; background:white; color:black;
+               border-radius:8px; font-size:1rem; font-weight:600;">
+      📸 Capture
+    </button>
+
+    <button onclick="flipCamera()"
+        style="padding:10px 18px; border:none; background:white; color:black;
+               border-radius:8px; font-size:1rem; font-weight:600;">
+      🔄 Flip
+    </button>
+
+    <button onclick="closeCamera()"
+        style="padding:10px 18px; border:none; background:#ff4444; color:white;
+               border-radius:8px; font-size:1rem; font-weight:600;">
+      ❌ Cancel
+    </button>
+  </div>
+</div>
+  </body>
+</html>

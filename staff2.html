@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Faculty Time-Table</title>
+    <link rel="icon" href="pic.png" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --primary-dark: #1a1a1a;
+        --primary-medium: #333333;
+        --primary-light: #f5f5f5;
+        --gray-light: #e0e0e0;
+        --gray-medium: #9e9e9e;
+        --gray-dark: #424242;
+        --gray: #808080;
+        --white: #ffffff;
+        --black: #000000;
+        --transition: all 0.3s ease;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: url("back.jpg") no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      /* Header Styles - Matching previous design */
+      .header {
+        width: 100%;
+        padding: 15px 30px;
+        background-color: var(--gray);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--black);
+        position: fixed;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        font-size: 1.5rem;
+        color: var(--black);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+
+      .logo img {
+        height: 40px;
+        margin-right: 12px;
+        border-radius: 50%;
+        transition: var(--transition);
+      }
+
+      .logo img:hover {
+        transform: rotate(10deg) scale(1.05);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: var(--black);
+        margin-left: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        position: relative;
+        transition: var(--transition);
+        padding: 5px 0;
+      }
+
+      .nav-links a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--black);
+        transition: var(--transition);
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 5px;
+        z-index: 1001;
+      }
+
+      .hamburger span {
+        width: 25px;
+        height: 3px;
+        background-color: var(--black);
+        margin: 3px 0;
+        transition: var(--transition);
+        border-radius: 3px;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: rotate(-45deg) translate(-5px, 6px);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: rotate(45deg) translate(-5px, -6px);
+      }
+
+      /* Overlay for mobile menu */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      /* Main Container - Centered */
+      .main-container {
+        flex-grow: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 100px 20px 50px;
+        position: relative;
+      }
+
+      .main-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 1;
+      }
+
+      /* Timetable Container - Centered */
+      .timetable-container {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 1200px;
+        background-color: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 30px;
+        animation: fadeInUp 1s ease;
+        margin: 0 auto;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Institution Header */
+      .institution-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--gray-light);
+      }
+
+      .institution-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin-bottom: 10px;
+      }
+
+      .institution-header h2 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--primary-medium);
+        margin-bottom: 10px;
+      }
+
+      .institution-header h3 {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: var(--gray-dark);
+        margin-bottom: 10px;
+      }
+
+      .institution-header h4 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* Timetable Table */
+      .timetable-wrapper {
+        overflow-x: auto;
+        margin-bottom: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: var(--white);
+        min-width: 700px;
+      }
+
+      thead {
+        background-color: var(--gray);
+        color: var(--white);
+      }
+
+      th {
+        padding: 15px 10px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+      }
+
+      td {
+        padding: 15px 10px;
+        text-align: center;
+        border-bottom: 1px solid var(--gray-light);
+        font-size: 0.9rem;
+        color: var(--primary-medium);
+        min-height: 60px;
+        vertical-align: middle;
+      }
+
+      tbody tr {
+        transition: var(--transition);
+      }
+
+      tbody tr:hover {
+        background-color: rgba(128, 128, 128, 0.05);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* Day Column Styling */
+      td:first-child {
+        font-weight: 600;
+        color: var(--primary-dark);
+        background-color: var(--primary-light);
+      }
+
+      /* Subject Cell Styling */
+      .subject-cell {
+        background-color: var(--primary-light);
+        border-radius: 6px;
+        padding: 8px;
+        font-weight: 500;
+        color: var(--primary-dark);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Class Details Section */
+      .class-details-container {
+        margin-bottom: 30px;
+        padding: 20px;
+        background-color: var(--primary-light);
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .class-details-container h4 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin-bottom: 15px;
+        text-align: center;
+      }
+
+      #classDetailsList {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      #classDetailsList li {
+        margin-bottom: 10px;
+        padding: 12px 15px;
+        background-color: var(--white);
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        transition: var(--transition);
+      }
+
+      #classDetailsList li:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      #classDetailsList a {
+        text-decoration: none;
+        color: var(--primary-dark);
+        font-weight: 500;
+        display: block;
+      }
+
+      /* Footer with Buttons */
+      .footer {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .back-btn {
+        background-color: var(--gray);
+        color: var(--white);
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .back-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .back-btn i {
+        margin-right: 8px;
+      }
+
+      /* Modal Styles - Improved */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s ease;
+        justify-content: center;
+        align-items: center;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .modal-content {
+        background-color: var(--white);
+        padding: 30px;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease;
+        position: relative;
+        margin: 0 auto;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        color: var(--primary-dark);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--gray-light);
+        font-weight: 700;
+      }
+
+      .modal-content p {
+        color: var(--gray-dark);
+        line-height: 1.6;
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .modal-content strong {
+        color: var(--primary-medium);
+        font-weight: 600;
+      }
+
+      .close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        color: var(--gray-medium);
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: var(--transition);
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: var(--gray-light);
+      }
+
+      .close:hover {
+        color: var(--white);
+        background-color: var(--gray-dark);
+        transform: rotate(90deg);
+      }
+
+      /* Contact info styling */
+      .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .contact-item i {
+        color: var(--gray);
+        font-size: 1.2rem;
+        width: 24px;
+        text-align: center;
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 768px) {
+        .header {
+          padding: 15px 20px;
+        }
+
+        .logo {
+          font-size: 1.3rem;
+        }
+
+        .logo img {
+          height: 35px;
+        }
+
+        .nav-links {
+          position: fixed;
+          top: 70px;
+          right: -70%;
+          width: 70%;
+          height: calc(100vh - 70px);
+          background-color: var(--gray);
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: center;
+          padding-top: 50px;
+          transition: var(--transition);
+          box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links.active {
+          right: 0;
+        }
+
+        .nav-links a {
+          margin: 15px 0;
+          font-size: 1.2rem;
+          width: 100%;
+          text-align: center;
+          padding: 15px;
+          transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links a::after {
+          display: none;
+        }
+
+        .hamburger {
+          display: flex;
+        }
+
+        .main-container {
+          padding: 80px 15px 30px;
+        }
+
+        .timetable-container {
+          padding: 20px 15px;
+        }
+
+        .institution-header h1 {
+          font-size: 1.5rem;
+        }
+
+        .institution-header h2 {
+          font-size: 1.1rem;
+        }
+
+        .institution-header h3 {
+          font-size: 1rem;
+        }
+
+        .institution-header h4 {
+          font-size: 1.1rem;
+        }
+
+        th, td {
+          padding: 10px 5px;
+          font-size: 0.8rem;
+        }
+
+        .class-details-container {
+          padding: 15px;
+        }
+
+        .class-details-container h4 {
+          font-size: 1.1rem;
+        }
+
+        #classDetailsList li {
+          padding: 10px;
+          font-size: 0.9rem;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 25px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .institution-header h1 {
+          font-size: 1.3rem;
+        }
+
+        .institution-header h2 {
+          font-size: 1rem;
+        }
+
+        .institution-header h3 {
+          font-size: 0.9rem;
+        }
+
+        .institution-header h4 {
+          font-size: 1rem;
+        }
+
+        th, td {
+          padding: 8px 3px;
+          font-size: 0.75rem;
+        }
+
+        .footer {
+          margin-top: 15px;
+        }
+
+        .back-btn {
+          padding: 10px 20px;
+          font-size: 0.9rem;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 20px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.4rem;
+        }
+
+        .modal-content p {
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header - Matching previous design -->
+    <header class="header">
+      <div class="logo">
+        <img src="icon.png" alt="Logo Icon" />
+        <span>𝑼𝒏𝒊𝒗𝒆𝒓𝒔𝒊𝒕𝒚 𝑴𝒂𝒏𝒂𝒈𝒆𝒎𝒆𝒏𝒕 𝑺𝒚𝒔𝒕𝒆𝒎</span>
+      </div>
+      <nav class="nav-links" id="navLinks">
+        <a href="#" onclick="navigateToHome(); closeMenu()">𝑯𝒐𝒎𝒆</a>
+        <a href="#" onclick="showInfo('about'); closeMenu()">𝑨𝒃𝒐𝒖𝒕</a>
+        <a href="#" onclick="showInfo('contact'); closeMenu()">𝑪𝒐𝒏𝒕𝒂𝒄𝒕</a>
+        <a href="#" onclick="logout(); closeMenu()">𝑳𝒐𝒈𝒐𝒖𝒕</a>
+      </nav>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </header>
+
+    <!-- Overlay for mobile menu -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Container - Centered -->
+    <div class="main-container">
+      <div class="timetable-container">
+        <!-- Institution Header -->
+        <div class="institution-header">
+          <h1>𝑱𝑵𝑻𝑼𝑯 𝑪𝑶𝑳𝑳𝑬𝑮𝑬 𝑶𝑭 𝑬𝑵𝑮𝑰𝑵𝑬𝑬𝑹𝑰𝑵𝑮 𝑯𝒀𝑫𝑬𝑹𝑨𝑩𝑨𝑫</h1>
+          <h2>𝑫𝒆𝒑𝒕 𝒐𝒇 𝑪𝒐𝒎𝒑𝒖𝒕𝒆𝒓 𝑺𝒄𝒊𝒆𝒏𝒄𝒆 𝒂𝒏𝒅 𝑬𝒏𝒈𝒊𝒏𝒆𝒆𝒓𝒊𝒏𝒈</h2>
+          <h3 id="facultyNameDisplay"></h3>
+          <h4>𝑷𝑹𝑶𝑽𝑰𝑺𝑰𝑶𝑵𝑨𝑳 𝑻𝑰𝑴𝑬-𝑻𝑨𝑩𝑳𝑬</h4>
+        </div>
+
+        <!-- Timetable Table -->
+        <div class="timetable-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>𝑫𝑨𝒀</th>
+                <th>9:30 𝑨𝑴 - 11:00 𝑨𝑴</th>
+                <th>11:00 𝑨𝑴 - 12:30 𝑷𝑴</th>
+                <th>1:45 𝑷𝑴 - 3:15 𝑷𝑴</th>
+                <th>3:15 𝑷𝑴 - 4:45 𝑷𝑴</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>𝑴𝑶𝑵𝑫𝑨𝒀</td>
+                <td id="MONDAY_1"></td>
+                <td id="MONDAY_2"></td>
+                <td id="MONDAY_3"></td>
+                <td id="MONDAY_4"></td>
+              </tr>
+              <tr>
+                <td>𝑻𝑼𝑬𝑺𝑫𝑨𝒀</td>
+                <td id="TUESDAY_1"></td>
+                <td id="TUESDAY_2"></td>
+                <td id="TUESDAY_3"></td>
+                <td id="TUESDAY_4"></td>
+              </tr>
+              <tr>
+                <td>𝑾𝑬𝑫𝑵𝑬𝑺𝑫𝑨𝒀</td>
+                <td id="WEDNESDAY_1"></td>
+                <td id="WEDNESDAY_2"></td>
+                <td id="WEDNESDAY_3"></td>
+                <td id="WEDNESDAY_4"></td>
+              </tr>
+              <tr>
+                <td>𝑻𝑯𝑼𝑹𝑺𝑫𝑨𝒀</td>
+                <td id="THURSDAY_1"></td>
+                <td id="THURSDAY_2"></td>
+                <td id="THURSDAY_3"></td>
+                <td id="THURSDAY_4"></td>
+              </tr>
+              <tr>
+                <td>𝑭𝑹𝑰𝑫𝑨𝒀</td>
+                <td id="FRIDAY_1"></td>
+                <td id="FRIDAY_2"></td>
+                <td id="FRIDAY_3"></td>
+                <td id="FRIDAY_4"></td>
+              </tr>
+              <tr>
+                <td>𝑺𝑨𝑻𝑼𝑹𝑫𝑨𝒀</td>
+                <td id="SATURDAY_1"></td>
+                <td id="SATURDAY_2"></td>
+                <td id="SATURDAY_3"></td>
+                <td id="SATURDAY_4"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Class Details -->
+        <div class="class-details-container">
+          <h4>𝑪𝒍𝒂𝒔𝒔 𝑫𝒆𝒕𝒂𝒊𝒍𝒔</h4>
+          <ul id="classDetailsList"></ul>
+        </div>
+
+        <!-- Footer with Back Button -->
+        <div class="footer">
+          <button class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i>
+            𝑩𝒂𝒄𝒌
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('aboutModal')">&times;</span>
+        <h2>About This Website</h2>
+        <p>
+          This web page displays a provisional timetable for faculty at
+          JNTUH College of Engineering Hyderabad.
+        </p>
+        <p>
+          The timetable updates dynamically based on the faculty name parameter.
+        </p>
+        <p>
+          Faculty can view their teaching schedule and access detailed information about each class, including section, semester, and room details.
+        </p>
+      </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('contactModal')">&times;</span>
+        <h2>Contact Us</h2>
+        <div class="contact-info">
+          <div class="contact-item">
+            <i class="fas fa-user"></i>
+            <p><strong>Name:</strong> SHAIK FAYAZ</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-envelope"></i>
+            <p><strong>Email:</strong> sahaikfayaz73822@gmail.com</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <p><strong>Address:</strong> Dept. of CSE, JNTUH, Hyderabad, Kukatpally</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-phone"></i>
+            <p><strong>Phone:</strong> 7382259565</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mobile menu toggle
+      const hamburger = document.getElementById('hamburger');
+      const navLinks = document.getElementById('navLinks');
+      const overlay = document.getElementById('overlay');
+      
+      hamburger.addEventListener('click', function() {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+
+      // Close mobile menu when clicking on overlay
+      overlay.addEventListener('click', function() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      // Close mobile menu when clicking on a link
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('active');
+          overlay.classList.remove('active');
+        });
+      });
+      
+      function closeMenu() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      }
+
+      function getQueryParam(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+      }
+
+      function getSlotNumber(time) {
+        const timeMap = {
+          "9:30 AM - 11:00 AM": 1,
+          "11:00 AM - 12:30 PM": 2,
+          "1:45 PM - 3:15 PM": 3,
+          "3:15 PM - 4:45 PM": 4,
+        };
+        return timeMap[time] || 0;
+      }
+
+      function goBack() {
+        window.history.back();
+      }
+
+      function navigateToHome() {
+        window.location.href = "first.html";
+      }
+
+      function showInfo(type) {
+        const id = type === "about" ? "aboutModal" : "contactModal";
+        document.getElementById(id).style.display = "flex";
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+      }
+
+      // Close modal when clicking outside
+      window.onclick = function(event) {
+        if (event.target.classList.contains("modal")) {
+          event.target.style.display = "none";
+        }
+      };
+
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          window.location.href = "faclogin.html";
+        }
+      }
+
+      // Load faculty data
+      const facultyName = getQueryParam("name");
+if (facultyName) {
+  document.getElementById("facultyNameDisplay").textContent =
+    "Faculty: " + decodeURIComponent(facultyName);
+
+  fetch(`get_tt.php?faculty=${encodeURIComponent(facultyName)}`)
+    .then((response) => response.json())
+    .then((data) => {
+      const detailsList = document.getElementById("classDetailsList");
+      const seen = new Set();
+
+      data.forEach((item) => {
+        const slotNumber = getSlotNumber(item.time);
+        const cellId = `${item.day.toUpperCase()}_${slotNumber}`;
+        const cell = document.getElementById(cellId);
+        if (cell) {
+          cell.textContent = item.subject;
+          cell.classList.add("subject-cell");
+        }
+
+        const key = `${item.subject}_${item.section}_${item.semester}_${item.room}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          const li = document.createElement("li");
+          li.innerHTML = `<a href="hodCT3.html?semester=${encodeURIComponent(
+            item.semester
+          )}&class=${encodeURIComponent(
+            item.section
+          )}&room=${encodeURIComponent(item.room)}&department=cse" style="text-decoration: none; color: black;">
+            ${item.subject} - Section ${item.section}, Semester ${item.semester}, ${item.room}
+          </a>`;
+          detailsList.appendChild(li);
+        }
+      });
+    })
+    .catch((error) => {
+      console.error("Error fetching timetable data:", error);
+      const detailsList = document.getElementById("classDetailsList");
+      const li = document.createElement("li");
+      li.innerHTML = `<p style="color: red;">Error loading timetable data. Please try again later.</p>`;
+      detailsList.appendChild(li);
+    });
+} else {
+  document.getElementById("facultyNameDisplay").textContent = "Faculty: Not specified";
+  const detailsList = document.getElementById("classDetailsList");
+  const li = document.createElement("li");
+  li.innerHTML = `<p style="color: red;">Faculty name not provided. Please access this page through the faculty dashboard.</p>`;
+  detailsList.appendChild(li);
+}
+
+    </script>
+  </body>
+</html>

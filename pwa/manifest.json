@@ -1,0 +1,26 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "University Management System",
+  "orientation": "any",
+  "scope": "/https://utms.infinityfreeapp.com/",
+  "short_name": "UTMS",
+  "start_url": "/https://utms.infinityfreeapp.com/",
+  "theme_color": "#a5aca1",
+  "icons": [
+    {
+      "src": "https://utms.infinityfreeapp.com/favicon.ico",
+      "type": "image/x-icon",
+      "isSquare": false,
+      "isPng": false,
+      "isWebp": false,
+      "isJpg": false,
+      "width": 0,
+      "is512x512": false,
+      "is256x256": false,
+      "is192x192": false
+    }
+  ],
+  "lang": "en"
+}

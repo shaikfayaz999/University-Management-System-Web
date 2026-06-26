@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Student List</title>
+    <link rel="icon" href="pic.png" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --primary-dark: #1a1a1a;
+        --primary-medium: #333333;
+        --primary-light: #f5f5f5;
+        --gray-light: #e0e0e0;
+        --gray-medium: #9e9e9e;
+        --gray-dark: #424242;
+        --gray: #808080;
+        --white: #ffffff;
+        --black: #000000;
+        --transition: all 0.3s ease;
+        --success-color: #4caf50;
+        --danger-color: #f44336;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: url("back.jpg") no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      /* Header Styles - Matching previous design */
+      .header {
+        width: 100%;
+        padding: 15px 30px;
+        background-color: var(--gray);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--black);
+        position: fixed;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        font-size: 1.5rem;
+        color: var(--black);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+
+      .logo img {
+        height: 40px;
+        margin-right: 12px;
+        border-radius: 50%;
+        transition: var(--transition);
+      }
+
+      .logo img:hover {
+        transform: rotate(10deg) scale(1.05);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      .nav-links a {
+        color: var(--black);
+        margin-left: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        position: relative;
+        transition: var(--transition);
+        padding: 5px 0;
+      }
+
+      .nav-links a::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--black);
+        transition: var(--transition);
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 5px;
+        z-index: 1001;
+      }
+
+      .hamburger span {
+        width: 25px;
+        height: 3px;
+        background-color: var(--black);
+        margin: 3px 0;
+        transition: var(--transition);
+        border-radius: 3px;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: rotate(-45deg) translate(-5px, 6px);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: rotate(45deg) translate(-5px, -6px);
+      }
+
+      /* Overlay for mobile menu */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      /* Main Container - Centered */
+      .main-container {
+        flex-grow: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 100px 20px 50px;
+        position: relative;
+      }
+
+      .main-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 1;
+      }
+
+      /* Student List Container */
+      .student-container {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 1200px;
+        background-color: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 30px;
+        animation: fadeInUp 1s ease;
+        margin: 0 auto;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .student-container h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      /* Table Wrapper */
+      .table-wrapper {
+        overflow-x: auto;
+        margin-bottom: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        max-height: 60vh;
+        overflow-y: auto;
+      }
+
+      /* Table Styling */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: var(--white);
+        min-width: 700px;
+      }
+
+      thead {
+        background-color: var(--gray);
+        color: var(--white);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      th {
+        padding: 15px 10px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+      }
+
+      td {
+        padding: 12px 10px;
+        text-align: center;
+        border-bottom: 1px solid var(--gray-light);
+        font-size: 0.9rem;
+        color: var(--primary-medium);
+      }
+
+      tbody tr {
+        transition: var(--transition);
+      }
+
+      tbody tr:hover {
+        background-color: rgba(128, 128, 128, 0.05);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* Delete Button */
+      .delete-btn {
+        background-color: var(--danger-color);
+        color: var(--white);
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: 0.85rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .delete-btn:hover {
+        background-color: #d32f2f;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Buttons Container */
+      .buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .back, .save-btn, .add-btn {
+        background-color: var(--gray);
+        color: var(--white);
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .back:hover, .save-btn:hover, .add-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .add-btn:disabled {
+        background-color: var(--gray-medium);
+        cursor: not-allowed;
+        transform: none;
+        opacity: 0.6;
+      }
+
+      .back i, .save-btn i, .add-btn i {
+        margin-right: 8px;
+      }
+
+      /* Modal Styles - Improved */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s ease;
+        justify-content: center;
+        align-items: center;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .modal-content {
+        background-color: var(--white);
+        padding: 30px;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease;
+        position: relative;
+        margin: 0 auto;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        color: var(--primary-dark);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--gray-light);
+        font-weight: 700;
+      }
+
+      .modal-content p {
+        color: var(--gray-dark);
+        line-height: 1.6;
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .modal-content strong {
+        color: var(--primary-medium);
+        font-weight: 600;
+      }
+
+      .close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        color: var(--gray-medium);
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: var(--transition);
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: var(--gray-light);
+      }
+
+      .close:hover {
+        color: var(--white);
+        background-color: var(--gray-dark);
+        transform: rotate(90deg);
+      }
+
+      /* Contact info styling */
+      .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .contact-item i {
+        color: var(--gray);
+        font-size: 1.2rem;
+        width: 24px;
+        text-align: center;
+      }
+
+      /* Add Student Form */
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--primary-dark);
+        font-size: 1rem;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        font-size: 1rem;
+        border: 1px solid var(--gray-light);
+        border-radius: 8px;
+        background-color: var(--white);
+        color: var(--primary-dark);
+        transition: var(--transition);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: var(--gray);
+        box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
+      }
+
+      .ok-btn {
+        background-color: var(--gray);
+        color: var(--white);
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        margin: 0 auto;
+      }
+
+      .ok-btn:hover {
+        background-color: var(--gray-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .warning {
+        color: var(--danger-color);
+        font-size: 0.9rem;
+        margin-top: 10px;
+        text-align: center;
+        display: none;
+      }
+
+      /* Alert styling */
+      .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: slideDown 0.3s ease;
+      }
+
+      @keyframes slideDown {
+        from {
+          transform: translateY(-20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .alert-success {
+        background-color: rgba(76, 175, 80, 0.1);
+        color: var(--success-color);
+        border-left: 4px solid var(--success-color);
+      }
+
+      .alert-error {
+        background-color: rgba(244, 67, 54, 0.1);
+        color: var(--danger-color);
+        border-left: 4px solid var(--danger-color);
+      }
+
+      .alert-warning {
+        background-color: rgba(255, 152, 0, 0.1);
+        color: #ff9800;
+        border-left: 4px solid #ff9800;
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 768px) {
+        .header {
+          padding: 15px 20px;
+        }
+
+        .logo {
+          font-size: 1.3rem;
+        }
+
+        .logo img {
+          height: 35px;
+        }
+
+        .nav-links {
+          position: fixed;
+          top: 70px;
+          right: -70%;
+          width: 70%;
+          height: calc(100vh - 70px);
+          background-color: var(--gray);
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: center;
+          padding-top: 50px;
+          transition: var(--transition);
+          box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links.active {
+          right: 0;
+        }
+
+        .nav-links a {
+          margin: 15px 0;
+          font-size: 1.2rem;
+          width: 100%;
+          text-align: center;
+          padding: 15px;
+          transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links a::after {
+          display: none;
+        }
+
+        .hamburger {
+          display: flex;
+        }
+
+        .main-container {
+          padding: 80px 15px 30px;
+        }
+
+        .student-container {
+          padding: 20px 15px;
+        }
+
+        .student-container h2 {
+          font-size: 1.5rem;
+        }
+
+        th, td {
+          padding: 10px 5px;
+          font-size: 0.8rem;
+        }
+
+        .buttons {
+          flex-wrap: wrap;
+        }
+
+        .back, .save-btn, .add-btn {
+          padding: 10px 15px;
+          font-size: 0.9rem;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 25px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .student-container h2 {
+          font-size: 1.3rem;
+        }
+
+        th, td {
+          padding: 8px 3px;
+          font-size: 0.75rem;
+        }
+
+        .buttons {
+          flex-direction: column;
+        }
+
+        .back, .save-btn, .add-btn {
+          width: 100%;
+        }
+
+        .modal-content {
+          width: 95%;
+          padding: 20px;
+        }
+
+        .modal-content h2 {
+          font-size: 1.4rem;
+        }
+
+        .modal-content p {
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header - Matching previous design -->
+    <header class="header">
+      <div class="logo">
+        <img src="icon.png" alt="Logo Icon" />
+        <span>𝑼𝒏𝒊𝒗𝒆𝒓𝒔𝒊𝒕𝒚 𝑴𝒂𝒏𝒂𝒈𝒆𝒎𝒆𝒏𝒕 𝑺𝒚𝒔𝒕𝒆𝒎</span>
+      </div>
+      <nav class="nav-links" id="navLinks">
+        <a href="#" onclick="navigateToHome(); closeMenu()">𝑯𝒐𝒎𝒆</a>
+        <a href="#" onclick="showInfo('about'); closeMenu()">𝑨𝒃𝒐𝒖𝒕</a>
+        <a href="#" onclick="showInfo('contact'); closeMenu()">𝑪𝒐𝒏𝒕𝒂𝒄𝒕</a>
+        <a href="#" onclick="logout(); closeMenu()">𝑳𝒐𝒈𝒐𝒖𝒕</a>
+      </nav>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </header>
+
+    <!-- Overlay for mobile menu -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Container - Centered -->
+    <div class="main-container">
+      <div class="student-container">
+        <h2>𝑺𝑻𝑼𝑫𝑬𝑵𝑻𝑺 𝑳𝑰𝑺𝑻</h2>
+        
+        <!-- Alert container -->
+        <div id="alertContainer"></div>
+        
+        <!-- Table wrapper -->
+        <div class="table-wrapper">
+          <table id="attendanceTable">
+            <thead>
+              <tr>
+                <th>𝑺.𝑵𝒐</th>
+                <th>𝑵𝒂𝒎𝒆</th>
+                <th>𝑹𝒐𝒍𝒍 𝑵𝒐</th>
+                <th>𝑨𝒄𝒕𝒊𝒐𝒏</th>
+              </tr>
+            </thead>
+            <tbody id="studentBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Buttons -->
+        <div class="buttons">
+          <button class="back" onclick="window.history.back()">
+            <i class="fas fa-arrow-left"></i>
+            𝑩𝒂𝒄𝒌
+          </button>
+          <button class="save-btn" onclick="saveAttendance()">
+            <i class="fas fa-save"></i>
+            𝑺𝒂𝒗𝒆
+          </button>
+          <button class="add-btn" id="openModalBtn">
+            <i class="fas fa-plus"></i>
+            𝑨𝒅𝒅 𝑺𝒕𝒖𝒅𝒆𝒏𝒕
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div class="modal" id="addModal">
+      <div class="modal-content">
+        <span class="close" id="closeModalBtn">&times;</span>
+        <h2>𝑨𝒅𝒅 𝑺𝒕𝒖𝒅𝒆𝒏𝒕</h2>
+        
+        <div class="form-group">
+          <label for="studentName">𝑺𝒕𝒖𝒅𝒆𝒏𝒕 𝑵𝒂𝒎𝒆</label>
+          <input type="text" id="studentName" placeholder="𝑬𝒏𝒕𝒆𝒓 𝑺𝒕𝒖𝒅𝒆𝒏𝒕 𝑵𝒂𝒎𝒆" />
+        </div>
+        
+        <div class="form-group">
+          <label for="studentRoll">𝑹𝒐𝒍𝒍 𝑵𝒖𝒎𝒃𝒆𝒓</label>
+          <input type="text" id="studentRoll" placeholder="𝑬𝒏𝒕𝒆𝒓 𝑹𝒐𝒍𝒍 𝑵𝒖𝒎𝒃𝒆𝒓" />
+        </div>
+        
+        <div class="warning" id="dupWarning">
+          ⚠ Name or Roll already exists!
+        </div>
+        
+        <button class="ok-btn" id="addStudentBtn">𝑨𝒅𝒅</button>
+      </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('aboutModal')">&times;</span>
+        <h2>About This Website</h2>
+        <p>
+          This web page displays a list of students stored in the database for the University Management System.
+        </p>
+        <p>
+          Faculty can view, add, and delete students from their classes. The system allows for efficient management of student records.
+        </p>
+      </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('contactModal')">&times;</span>
+        <h2>Contact Us</h2>
+        <div class="contact-info">
+          <div class="contact-item">
+            <i class="fas fa-user"></i>
+            <p><strong>Name:</strong> SHAIK FAYAZ</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-envelope"></i>
+            <p><strong>Email:</strong> sahaikfayaz73822@gmail.com</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <p><strong>Address:</strong> Dept. of CSE, JNTUH, Hyderabad, Kukatpally</p>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-phone"></i>
+            <p><strong>Phone:</strong> 7382259565</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mobile menu toggle
+      const hamburger = document.getElementById('hamburger');
+      const navLinks = document.getElementById('navLinks');
+      const overlay = document.getElementById('overlay');
+      
+      hamburger.addEventListener('click', function() {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+
+      // Close mobile menu when clicking on overlay
+      overlay.addEventListener('click', function() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      // Close mobile menu when clicking on a link
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('active');
+          overlay.classList.remove('active');
+        });
+      });
+      
+      function closeMenu() {
+        hamburger.classList.remove('active');
+        navLinks.classList.remove('active');
+        overlay.classList.remove('active');
+      }
+
+      // Alert function
+      function showAlert(message, type) {
+        const alertContainer = document.getElementById('alertContainer');
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type}`;
+        
+        let icon = '';
+        if (type === 'success') icon = '<i class="fas fa-check-circle"></i>';
+        else if (type === 'error') icon = '<i class="fas fa-exclamation-circle"></i>';
+        else if (type === 'warning') icon = '<i class="fas fa-exclamation-triangle"></i>';
+        
+        alert.innerHTML = `${icon} ${message}`;
+        alertContainer.appendChild(alert);
+        
+        // Auto remove alert after 5 seconds
+        setTimeout(() => {
+          alert.style.opacity = '0';
+          setTimeout(() => {
+            if (alertContainer.contains(alert)) {
+              alertContainer.removeChild(alert);
+            }
+          }, 300);
+        }, 5000);
+      }
+
+      // Modal control functions
+      function navigateToHome() {
+        window.location.href = "first.html";
+      }
+      
+      function showInfo(type) {
+        const id = type === "about" ? "aboutModal" : "contactModal";
+        document.getElementById(id).style.display = "flex";
+      }
+      
+      function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+      }
+      
+      // Close modal when clicking outside
+      window.onclick = function(event) {
+        if (event.target.classList.contains("modal")) {
+          event.target.style.display = "none";
+        }
+      };
+
+      // Original functionality
+      let currentStudentCount = 0;
+
+      function getQueryParams() {
+        const p = new URLSearchParams(window.location.search);
+        return {
+          semester: p.get("semester"),
+          class: p.get("class"),
+          room: p.get("room"),
+          department: p.get("department"),
+        };
+      }
+
+      function insertRow(name, roll) {
+        const studentBody = document.getElementById("studentBody");
+
+        // Remove "No students found" row if present
+        if (
+          studentBody.children.length === 0 ||
+          (studentBody.children.length === 1 &&
+            studentBody.children[0].children[0].colSpan === 4)
+        ) {
+          studentBody.innerHTML = "";
+        }
+
+        const rows = studentBody.querySelectorAll("tr");
+        const serial = rows.length + 1;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${serial}</td>
+          <td>${name}</td>
+          <td>${roll}</td>
+          <td><button class="delete-btn">Delete</button></td>
+        `;
+
+        // Delete logic
+        row.querySelector(".delete-btn").addEventListener("click", () => {
+          if (!confirm("Are you sure you want to delete this student?")) return;
+          deleteStudentFromDatabase(roll)
+            .then((data) => {
+              if (data.success) {
+                row.remove();
+                currentStudentCount--;
+                updateAddButtonState();
+                sortAndRenumber();
+                showAlert("Student deleted successfully.", "success");
+              } else {
+                showAlert("Error: " + data.error, "error");
+              }
+            })
+            .catch((err) => {
+              console.error(err);
+              showAlert("Network error. Please try again.", "error");
+            });
+        });
+
+        studentBody.appendChild(row);
+      }
+
+      function sortAndRenumber() {
+        const studentBody = document.getElementById("studentBody");
+        const rows = Array.from(studentBody.querySelectorAll("tr"));
+        rows.sort(
+          (a, b) => Number(a.cells[2].innerText) - Number(b.cells[2].innerText)
+        );
+        studentBody.innerHTML = "";
+        rows.forEach((r, i) => {
+          r.cells[0].innerText = i + 1;
+          studentBody.appendChild(r);
+        });
+      }
+
+      function isDuplicate(roll) {
+        const table = document.getElementById("attendanceTable");
+        const rows = table?.getElementsByTagName("tr") || [];
+
+        return Array.from(rows).some((row) => {
+          if (row.cells && row.cells[2]) {
+            return row.cells[2].innerText.trim() === roll.trim();
+          }
+          return false;
+        });
+      }
+
+      function addStudentToDatabase(name, roll) {
+        const qp = getQueryParams();
+        return fetch("add_student.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            name: name,
+            roll: roll,
+            semester: qp.semester,
+            class: qp.class,
+            room: qp.room,
+            department: qp.department,
+          }),
+        }).then((r) => r.json());
+      }
+
+      function deleteStudentFromDatabase(roll) {
+        return fetch("delete_student.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ roll: roll }),
+        }).then((r) => r.json());
+      }
+
+      function fetchStudentData() {
+        const qp = getQueryParams();
+        fetch(
+          `attendance.php?semester=${qp.semester}&class=${qp.class}&room=${qp.room}&department=${qp.department}`
+        )
+          .then((r) => r.json())
+          .then((data) => {
+            const body = document.getElementById("studentBody");
+            body.innerHTML = "";
+            if (data.students && data.students.length) {
+              currentStudentCount = data.students.length;
+              data.students.forEach((s) => insertRow(s.name, s.roll));
+            } else {
+              currentStudentCount = 0;
+              body.innerHTML =
+                '<tr><td colspan="4">No students found</td></tr>';
+            }
+            updateAddButtonState();
+          })
+          .catch((err) => {
+            console.error(err);
+            showAlert("Error loading student data. Please try again.", "error");
+          });
+      }
+
+      function updateAddButtonState() {
+        const btn = document.getElementById("openModalBtn");
+        if (currentStudentCount >= 60) {
+          btn.disabled = true;
+          btn.style.opacity = 0.5;
+          btn.title = "Class Full: Maximum 60 students";
+        } else {
+          btn.disabled = false;
+          btn.style.opacity = 1;
+          btn.title = "";
+        }
+      }
+
+      function saveAttendance() {
+        showAlert("Student list saved!", "success");
+      }
+
+      async function fetchRoomAndStudents() {
+        const qp = getQueryParams();
+
+        const res = await fetch(
+          `get_room_from_log.php?semester=${qp.semester}&class=${qp.class}`
+        );
+        const data = await res.json();
+
+        if (!data.room) {
+          showAlert("Room not assigned yet for this semester and class.", "warning");
+          return;
+        }
+
+        // Update query param so other functions use correct room
+        qp.room = data.room;
+
+        // Update students table if their room is empty
+        await fetch("update_student_room.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            semester: qp.semester,
+            class: qp.class,
+            department: qp.department,
+            room: data.room,
+          }),
+        });
+
+        // Now fetch students
+        fetch(
+          `attendance.php?semester=${qp.semester}&class=${qp.class}&room=${qp.room}&department=${qp.department}`
+        )
+          .then((r) => r.json())
+          .then((data) => {
+            const body = document.getElementById("studentBody");
+            body.innerHTML = "";
+            if (data.students?.length) {
+              currentStudentCount = data.students.length;
+              data.students.forEach((s) => insertRow(s.name, s.roll));
+            } else {
+              currentStudentCount = 0;
+              body.innerHTML = `<tr><td colspan="4">No students found</td></tr>`;
+            }
+            updateAddButtonState();
+          });
+      }
+
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          window.location.href = "adlogin.html";
+        }
+      }
+
+      // Initialize page
+      document.addEventListener("DOMContentLoaded", () => {
+        const openModalBtn = document.getElementById("openModalBtn");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const addModal = document.getElementById("addModal");
+        const addStudentBtn = document.getElementById("addStudentBtn");
+        const warning = document.getElementById("dupWarning");
+
+        openModalBtn.addEventListener("click", () => {
+          if (currentStudentCount >= 60) {
+            showAlert("Class Full: Maximum 60 students allowed.", "warning");
+            return;
+          }
+          warning.style.display = "none";
+          addModal.style.display = "flex";
+        });
+
+        closeModalBtn.addEventListener("click", () => {
+          addModal.style.display = "none";
+        });
+
+        window.addEventListener("click", (e) => {
+          if (e.target === addModal) addModal.style.display = "none";
+        });
+
+        addStudentBtn.addEventListener("click", () => {
+          const name = document.getElementById("studentName").value.trim();
+          const roll = document.getElementById("studentRoll").value.trim();
+
+          if (!name || !roll) {
+            showAlert("Please fill both fields", "warning");
+            return;
+          }
+
+          if (isDuplicate(roll)) {
+            warning.style.display = "block";
+            return;
+          }
+
+          if (currentStudentCount >= 60) {
+            showAlert("Class Full: Cannot add more than 60 students.", "warning");
+            return;
+          }
+
+          addStudentToDatabase(name, roll)
+            .then((data) => {
+              if (data.success) {
+                warning.style.display = "none";
+                insertRow(name, roll);
+                currentStudentCount++;
+                updateAddButtonState();
+                sortAndRenumber();
+                document.getElementById("studentName").value = "";
+                document.getElementById("studentRoll").value = "";
+                addModal.style.display = "none";
+                showAlert("Student added successfully!", "success");
+              } else {
+                warning.style.display = "block";
+                warning.innerText = "⚠ " + data.error;
+                showAlert("Error: " + data.error, "error");
+              }
+            })
+            .catch((err) => {
+              console.error("Network error:", err);
+              showAlert("Network Error: Could not contact server.", "error");
+            });
+        });
+
+        fetchRoomAndStudents();
+      });
+    </script>
+  </body>
+</html>
