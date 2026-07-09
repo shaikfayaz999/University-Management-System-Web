@@ -154,10 +154,7 @@ UniversityManagementSystemWeb/
 - Can view their class timetable
 - Can check their attendance percentage subject-wise
 
-## Screenshots
-
-*(You can add screenshots here later to show how the app looks. For example: homepage, login page, timetable view, attendance page, etc.)*
-
+ 
 ## Future Improvements
 
 - **PDF export** – Download timetable or attendance report as a PDF.
