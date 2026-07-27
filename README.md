@@ -163,6 +163,8 @@ UniversityManagementSystemWeb/
 - **Real-time updates** – Use WebSockets so timetables update instantly without refreshing.
 - **Better UI** – Improve the design to look more modern and clean.
 
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=flat&logo=html5)](https://utms.infinityfreeapp.com/)
+
 ## Author
 
 **Vaishnavi Dasyam**  
