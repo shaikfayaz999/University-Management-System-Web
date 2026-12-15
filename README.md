@@ -167,6 +167,6 @@ UniversityManagementSystemWeb/
 
 ## Author
 
-**Vaishnavi Dasyam**  
-Email: dasyam.vaishnavi12@gmail.com  
+**SHAIK FAYAZ**  
+Email: shaikfayaz73822@gmail.com
 Department of CSE, JNTUH, Hyderabad
