@@ -82,46 +82,29 @@ UniversityManagementSystemWeb/
 └── uploads/students/          # Student photo uploads
 ```
 
-## Installation
+## Local setup: core web application
 
-### For the web app:
+The core timetable and manual attendance workflows use **PHP and MySQL**. You do not need Python to open the web app or use the manual attendance workflow.
 
-1. Install a local server like **XAMPP** or **WAMP** (or use any PHP hosting).
+1. Clone this repository into your local PHP server's document root (for example, XAMPP's `htdocs`).
+2. Start Apache and MySQL. Create a local database and configure `db_connect.php` with your own development settings. Never commit real credentials.
+3. Create or import the schema expected by the PHP handlers before attempting sign-in, timetable, or attendance flows.
+4. Open `http://localhost/University-Management-System-Web/` if your checkout uses the default repository folder name. Test with sample accounts.
+5. Configure Firebase, email, or image-upload services separately only for the features that use them.
 
-2. Copy all the project files into your server's root folder (e.g., `htdocs` for XAMPP).
+## Optional setup: face recognition service
 
-3. Open `db_connect.php` and update the database details:
+This is a separate Python/Flask process and is only needed for the biometric attendance workflow.
 
-   ```php
-   $servername = "your_server_name";
-   $username   = "your_db_username";
-   $password   = "your_db_password";
-   $dbname     = "your_database_name";
-   ```
+```bash
+cd face_recognition_api
+python -m venv .venv
+# Activate the virtual environment for your shell, then run:
+python -m pip install -r requirements.txt
+python app.py
+```
 
-4. Create a MySQL database with the name you used above. You will need to create the required tables (the PHP files expect tables like `admin`, `faculty`, `student`, `subjects`, `timetable`, `attendance`, etc.).
-
-5. Start Apache and MySQL from your control panel (XAMPP/WAMP).
-
-6. Open your browser and go to `http://localhost/UniversityManagementSystemWeb/`.
-
-### For face recognition (optional):
-
-1. Go to the `face_recognition_api` folder.
-
-2. Install the required Python libraries:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Run the Flask API:
-
-   ```bash
-   python app.py
-   ```
-
-   The API will start on `http://127.0.0.1:5000`.
+The expected local API address is `http://127.0.0.1:5000`. Keep manual attendance available if the API isn't running, and use consented or synthetic test images.
 
 ## How to Use
 
